@@ -1,0 +1,175 @@
+# Project stage and readiness.
+# Writers: kickoff/adopt (stage, target_level), guide and /deployment (stage), maturity-gate (current_level, all checks),
+#          quality-gate (DE-2, MVP-6, MVP-7, MVP-10), dead-code (MVP-7), ai-features (MVP-18).
+# Levels are cumulative: prototype -> demo -> client-mvp -> production.
+# Fitted per project by maturity-gate, kickoff, and adopt. Keep every id. Rewrite the check text for this project's surfaces and scale. n/a only when that part cannot exist, with the reason in evidence. A later part reopens that check.
+
+stage: 0                 # 0-9, see GLOBAL.md "Project Stage Machine"
+stage_name: intake       # intake | discover | spec | architecture | plan | build | verify | harden | ship | learn
+target_level: null       # demo | client-mvp | production (decided in kickoff)
+current_level: none      # set by maturity-gate only
+last_assessed: null
+checks_fitted: false     # true after kickoff, adopt, or maturity-gate fits the checks to this project
+
+# Stage exit checks skipped on purpose (exit checks are listed in GLOBAL.md "Project Stage Machine").
+# Each entry: {stage: 3, check: "data model reviewed", reason: "...", date: 2026-12-08}
+skipped_checks: []
+
+# status: pass | fail | unknown | n/a   (n/a needs a reason in evidence)
+# evidence: file path, test name, CI job, or command + decisive result
+checks:
+  prototype:
+    - id: PR-1
+      check: Core happy path runs end to end locally
+      status: unknown
+      evidence: ""
+    - id: PR-2
+      check: Run and test commands documented in ops.md
+      status: unknown
+      evidence: ""
+
+  demo:
+    - id: DE-1
+      check: Every P0 feature has a spec with acceptance criteria and Proof lines
+      status: unknown
+      evidence: ""
+    - id: DE-2
+      check: No secrets committed to the repo or shipped in client bundles
+      status: unknown
+      evidence: ""
+    - id: DE-3
+      check: Bad input gets a safe error - one malformed-input test per P0 form or endpoint shows a validation message, no stack trace or 500
+      status: unknown
+      evidence: ""
+    - id: DE-4
+      check: Demo or seed data is separate from any real data
+      status: unknown
+      evidence: ""
+
+  client-mvp:
+    - id: MVP-1
+      check: Real authentication (no hardcoded users or shared passwords)
+      status: unknown
+      evidence: ""
+    - id: MVP-2
+      check: Access matrix in security.md; server-side, deny-by-default authorization on every action, with a negative test per deny row
+      status: unknown
+      evidence: ""
+    - id: MVP-3
+      check: Tenant isolation enforced at the data layer, with cross-tenant negative tests (n/a only if single customer)
+      status: unknown
+      evidence: ""
+    - id: MVP-4
+      check: Every input schema-validated where it enters the trusted side and mirrored in a client when one exists; responses use explicit output types (no raw stored rows)
+      status: unknown
+      evidence: ""
+    - id: MVP-5
+      check: Database schema changes go through versioned migrations
+      status: unknown
+      evidence: ""
+    - id: MVP-6
+      check: Automated tests cover P0 paths and run in CI on every change
+      status: unknown
+      evidence: ""
+    - id: MVP-7
+      check: Lint, type, and dead-code checks run in CI (new unused files, exports, or dependencies fail the build)
+      status: unknown
+      evidence: ""
+    - id: MVP-8
+      check: Secrets come from environment or a secret manager, per environment
+      status: unknown
+      evidence: ""
+    - id: MVP-9
+      check: Structured logs with a request or correlation ID; no secrets or full PII in logs
+      status: unknown
+      evidence: ""
+    - id: MVP-10
+      check: Dependency vulnerability scan runs; no known critical issues open
+      status: unknown
+      evidence: ""
+    - id: MVP-11
+      check: Rate limits on login, signup, password reset, and expensive endpoints
+      status: unknown
+      evidence: ""
+    - id: MVP-12
+      check: Automated database backups enabled
+      status: unknown
+      evidence: ""
+    - id: MVP-13
+      check: Load smoke test at the peak concurrent users in product.md on core flows; zero errors and p95 latency recorded; an assumed peak is named in the evidence
+      status: unknown
+      evidence: ""
+    - id: MVP-14
+      check: Concurrent writes are safe (transactions, unique constraints, or optimistic locking) and DB connection pooling is configured
+      status: unknown
+      evidence: ""
+    - id: MVP-15
+      check: Production errors captured on server and client (error tracker or alerting), linked by request/trace ID
+      status: unknown
+      evidence: ""
+    - id: MVP-16
+      check: Scale-out ready runtime - stateless backend, env config validated at startup, /health and /ready, graceful shutdown, migrations as a separate release step
+      status: unknown
+      evidence: ""
+    - id: MVP-17
+      check: Traceability - P0 feature IDs (F-n) link spec, plan units, tests (AC-Fn-m), and commits
+      status: unknown
+      evidence: ""
+    - id: MVP-18
+      check: AI features (n/a if none) - output schema-validated, input/output guardrails, every call traced, eval set passing its threshold in CI, timeout and fallback
+      status: unknown
+      evidence: ""
+    - id: MVP-19
+      check: Module boundaries documented in architecture.md and enforced by an import-rule check in CI (or a reviewer checklist item); external providers behind adapters
+      status: unknown
+      evidence: ""
+    - id: MVP-20
+      check: Audit log records who, what, and when for admin and data-changing actions, and members cannot edit it
+      status: unknown
+      evidence: ""
+    - id: MVP-21
+      check: Accessibility on P0 screens (n/a if no UI) - keyboard navigation, labelled inputs, visible focus, AA contrast; automated axe or equivalent check passes
+      status: unknown
+      evidence: ""
+    - id: MVP-22
+      check: Live access probes pass on a running build (security-review) - logged-out requests to private pages and APIs refused, another user's ID refused, tables unreadable with the public client key, no secret keys in the frontend bundle
+      status: unknown
+      evidence: ""
+
+  production:
+    - id: PRD-1
+      check: Backup restore tested, with date and time-to-restore recorded
+      status: unknown
+      evidence: ""
+    - id: PRD-2
+      check: Monitoring and alerts routed to a named owner; one alert exercised
+      status: unknown
+      evidence: ""
+    - id: PRD-3
+      check: Rollback path for app and migrations tested
+      status: unknown
+      evidence: ""
+    - id: PRD-4
+      check: Separate dev, staging, and production environments and credentials
+      status: unknown
+      evidence: ""
+    - id: PRD-5
+      check: Security review done; no open critical or high findings
+      status: unknown
+      evidence: ""
+    - id: PRD-6
+      check: Load test at 2x the expected production peak from product.md; autoscaling or capacity plan verified
+      status: unknown
+      evidence: ""
+    - id: PRD-7
+      check: Incident runbook in ops.md with an on-call owner; health and ready endpoints wired to the load balancer and alerts
+      status: unknown
+      evidence: ""
+    - id: PRD-8
+      check: Personal data inventory and retention rules documented
+      status: unknown
+      evidence: ""
+    - id: PRD-9
+      check: Zero-downtime deploys - 2+ instances behind a load balancer and backward-compatible (expand/contract) migrations
+      status: unknown
+      evidence: ""

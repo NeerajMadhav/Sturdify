@@ -1,0 +1,13 @@
+## Sturdify
+
+Sturdify is installed (prototype → reliable product, one stage at a time). For every task:
+
+1. Read the Core Rules in `GLOBAL.md` and the task playbook in `PLAYBOOK.md` before non-trivial work. Both are in the project's `.agents/skills/` or `.claude/skills/`, else in `~/.agents/skills/` or `~/.claude/skills/`. `GLOBAL.md` wins if the two differ.
+2. Read `project_context/maturity.yml`, `preferences.md`, and `learnings.md` first. No `project_context/` → do the task anyway and suggest once: `kickoff` (new project) or `adopt` (existing code) creates it; never create it unasked.
+3. Unfinished work first: `project_context/tracker.md` → **Checkpoint**, or a plan's **Resume** line. Confirm "done" against the code and `git status` (proof required; a checked plan is not a PASS). Read **Findings** and **Errors**; do not retry an approach already in **Errors**.
+4. Messy or partial request → restate it as numbered asks with goal, scope, and assumptions; fill gaps from the code and `project_context/` first; stop and wait only when a decision needs you (a gap that changes what gets built, plan approval, after each plan unit, stuck after retries, high-risk sign-off, irreversible action): one question, options, recommended one marked; apply the answer, then continue. Bug fix, refactor, tests, or 1–2 files → no spec or plan file; new feature or 3+ files → plan first. One step at a time, and update the Checkpoint after every step.
+5. Find the root cause, then choose the fix the situation needs: shared cause once, the one wrong caller or path, or a design rethink when the design is wrong. Smallest complete diff, and update every caller, test, and fixture it breaks. Reuse existing code. No unrequested features. Validate input at the trust boundary and authorize on the trusted side; no secrets in code or logs.
+6. Finish with the Done loop: run every check, re-read the request (several requests → number and check each), fix and re-run all checks until `VERIFIED`, at most 3 fix rounds, then `BLOCKED` and ask. End with a `Check | Proof run | Result | Evidence` table; never write `PASS` without running the proof. Then one-line bullets (omit empty ones): **Done** · **Changed** (Before → After) · **Next** · **Pending / needs you** · **Risk / skipped**.
+7. Never commit, push, deploy, or delete config files unless the user asks (commit ≠ push). Commit as the user's own git identity: no `--author`, no git config changes, no AI co-author trailers unless asked.
+
+Not sure what's next → `guide`. New project → `kickoff`. Existing code → `adopt`. Subagents are in `.cursor/agents/` or `.claude/agents/` (project or home folder); without subagent support, run the same steps inline.

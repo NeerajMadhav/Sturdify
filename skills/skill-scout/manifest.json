@@ -1,0 +1,38 @@
+{
+  "policy": {
+    "trusted_owners": ["vercel-labs", "anthropics", "supabase", "addyosmani", "prisma", "microsoft", "stripe", "neondatabase", "cloudflare", "mcollina", "github"],
+    "auto_install_min_installs": 10000,
+    "block_audit_levels": ["HIGH", "CRITICAL"],
+    "install_flags": ["--copy", "-y"],
+    "agent_flags": { "default": ["cursor"], "claude": ["claude-code"] },
+    "scanner": {
+      "tool": "skillspector",
+      "source": "https://github.com/NVIDIA/SkillSpector",
+      "requires": "Python 3.12 or 3.13 (or Docker); install steps in the SkillSpector README",
+      "args": ["scan", "--no-llm", "--format", "json", "--fail-on-incomplete", "--"],
+      "block_severity": ["CRITICAL"],
+      "why": "Second security gate after the skills CLI audit. Static scans have many false positives on documentation skills, so only a CRITICAL finding blocks; any other non-SAFE or incomplete result goes to the user. --no-llm keeps file contents local; dependency names still go to OSV.dev"
+    }
+  },
+  "core": [
+    { "source": "vercel-labs/skills", "skill": "find-skills", "why": "Search and install skills from skills.sh" },
+    { "source": "addyosmani/agent-skills", "skill": "frontend-ui-engineering", "why": "Production UI that does not look AI-generated" },
+    { "source": "anthropics/skills", "skill": "frontend-design", "why": "Deliberate visual direction grounded in the product's subject" },
+    { "source": "vercel-labs/agent-skills", "skill": "web-design-guidelines", "why": "Review UI against interface guidelines", "bundle": false },
+    { "source": "addyosmani/agent-skills", "skill": "api-and-interface-design", "why": "Contract-first APIs, one error format, idempotency" },
+    { "source": "addyosmani/agent-skills", "skill": "security-and-hardening", "why": "Input handling, auth, OWASP Top 10" },
+    { "source": "addyosmani/agent-skills", "skill": "constraint-driven-development", "why": "Written quality bar; blocks silenced checks and skipped tests" },
+    { "source": "addyosmani/agent-skills", "skill": "source-driven-development", "why": "Check official docs on the web before version-specific code; cite sources" },
+    { "source": "addyosmani/agent-skills", "skill": "ci-cd-and-automation", "why": "CI pipeline that enforces lint, types, tests, build, and audit on every change" }
+  ],
+  "ask_first": [
+    { "when": "Codebase is large or unfamiliar (~50k+ lines, monorepo, several services)", "source": "graphify-labs/graphify", "skill": "graphify", "requires": "Python 3.11+ and uv; then `uv tool install graphifyy`", "why": "Local AST knowledge graph for call paths and dependencies; docs/media pass uses the model, so confirm data handling" },
+    { "when": "The user asks for a map, diagram, or picture of the system, or adopt of an unfamiliar codebase with several components", "source": "tt-a1i/archify", "skill": "archify", "requires": "Node.js 18+", "why": "Interactive HTML map of components, one request path, and external services. Install archify only, not archify-pr. Make a page or a PR diagram only when the user asks. Gitignore .archify/. A passing diagram is not proof the system works." }
+  ],
+  "conditional": [
+    { "signals": ["react", "next"], "source": "vercel-labs/agent-skills", "skill": "vercel-react-best-practices", "why": "React and Next.js performance rules" },
+    { "signals": ["react", "next"], "source": "vercel-labs/agent-skills", "skill": "vercel-composition-patterns", "why": "Scalable React component composition" },
+    { "signals": ["postgres", "pg", "psycopg", "asyncpg", "prisma:postgresql", "supabase", "@supabase/supabase-js", "supabase/"], "source": "supabase/agent-skills", "skill": "supabase-postgres-best-practices", "why": "Postgres schema, RLS, index, and query rules" },
+    { "signals": ["@supabase/supabase-js", "supabase/"], "source": "supabase/agent-skills", "skill": "supabase", "why": "Supabase auth, storage, edge functions" }
+  ]
+}

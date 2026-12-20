@@ -1,0 +1,8 @@
+# LF everywhere: a CRLF shebang in bin/*.mjs breaks npx on macOS/Linux.
+* text=auto eol=lf
+# Bundled third-party skills stay byte-identical to upstream (hashes in skills-lock.json).
+.agents/skills/** -text
+*.png binary
+*.jpg binary
+*.gif binary
+*.webp binary
