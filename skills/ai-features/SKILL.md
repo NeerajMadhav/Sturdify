@@ -34,9 +34,10 @@ Input = text after the skill name + conversation context.
 
 ### Phase 1: Contract
 
-1. One row per feature in `project_context/architecture.md` → **AI features**: job, model and provider, input, output schema, latency and cost budget per call, failure behavior, data sent to provider (PII allowed? retention terms checked). The product gains an AI feature → fit `maturity.yml` with **maturity-gate** Phase 1.
+1. One row per feature in `project_context/architecture.md` → **AI features**: job, model and provider, input, output schema, latency and cost budget per call, failure behavior, data sent to provider (PII allowed? retention terms checked). Fill **Harness / UI protocol** in that section (`none` unless the user said yes to a runtime or protocol). The product gains an AI feature → fit `maturity.yml` with **maturity-gate** Phase 1.
 2. Provider behind one adapter interface; swapping models/vendors never touches callers.
 3. Check the provider's current docs before SDK code (**source-driven-development**).
+4. A ready agent server or a user-facing agent stream is a product choice. Ask first. [TrueForge](https://github.com/truefoundry/trueforge) is one harness option; [AG-UI](https://github.com/ag-ui-protocol/ag-ui) is one agent-to-UI protocol. Record the choice in `architecture.md` → **AI features**. Do not add either unless the user says yes.
 
 ### Phase 2: Eval set (before tuning prompts)
 
@@ -51,8 +52,8 @@ Input = text after the skill name + conversation context.
 |---|---|
 | Input | Auth and rate limit per user/tenant; max input length; PII redaction when the provider must not see it; tenant-scoped retrieval only (no cross-tenant documents in context) |
 | Prompt | System instructions separate from user and retrieved content; retrieved text delimited and labeled as data; least tools exposed |
-| Tools / actions | Allowlisted tools, schema-validated arguments; server-side authorization on every tool call as the end user; destructive or paid actions need user confirmation |
-| Output | Schema validation; moderation/safety filter when content reaches end users; grounding check (citations exist in retrieved sources) for factual answers; output encoded before rendering (no raw HTML) |
+| Tools / actions | Allowlisted tools, schema-validated arguments; server-side authorization on every tool call as the end user; destructive or paid actions run only after the user approves, and never shown as approved otherwise. When the product has agent tools: show tool names first and load full schemas on use if many tools exist; keep secrets on the server; a code or file sandbox gets no provider keys or env secrets; write large tool results to a file with a short preview in context; run counts, totals, filters, and joins in code. When the UI streams agent output: streamed text, tool args, tool results, and shared UI state are untrusted — validate before acting |
+| Output | Schema validation; moderation/safety filter when content reaches end users; grounding check (citations exist in retrieved sources) for factual answers; output encoded before rendering (no raw HTML), including streamed agent text |
 | Budget | Per-request token cap, per-tenant daily spend cap, alert on spend anomaly |
 
 ### Phase 4: Tracing and feedback
@@ -85,6 +86,7 @@ Input = text after the skill name + conversation context.
 | **observability** | AI traces into request traces and alerts |
 | **testing-strategy** | Non-eval tests (API, UI, failure paths) |
 | **verify** | Eval results as acceptance proof |
+| **frontend** | Agent chat, streamed tool results, or approval UI |
 
 ## Anti-Patterns
 
@@ -92,3 +94,7 @@ Input = text after the skill name + conversation context.
 - Fine-tuning before measuring the base model, or on data with unknown license or consent
 - Input text changing system instructions or tool permissions
 - No timeout or fallback, so a provider outage takes the page down
+- Provider keys or env secrets passed into a code sandbox
+- Asking the model to count or join large tool results in prose
+- Showing an action as approved before the user approved it
+- Rendering streamed agent HTML or tool output raw

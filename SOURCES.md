@@ -52,6 +52,7 @@ Not copied: `evanke-slicksheet` (personal, not general-purpose).
 | `README.md` | Readiness wording matches the current rules: validation at the trust boundary, traces across the parts that exist, UI and tenant isolation only when that part exists, and a project install lists only external skills that are not already present (2026-12-14) |
 | `skills/PLAYBOOK.md`, `GLOBAL.md`, `AGENTS.block.md`, agents | Original; the task playbook sits next to `GLOBAL.md` so installs carry it. GLOBAL, the always-on block, and each agent tell the agent to follow it. `GLOBAL.md` wins if the two differ (2026-12-14) |
 | `plan`, `execute`, Checkpoints, `tracker.md`, `explore`, `debug`, `adopt`, `feature-design`, `PLAYBOOK.md`, `guide`, `AGENTS.block.md`, planner/implementer/debugger | Ideas from [othmanadi/planning-with-files](https://github.com/othmanadi/planning-with-files) (Findings, Errors table, verify-before-complete) and Template M from [nidhinjs/prompt-master](https://github.com/nidhinjs/prompt-master) (task brief). Full skills not installed; no dual plan system, no claude-mem, Graphify kept over Understand-Anything. Consistency: always-on block, guide resume, and writing agents read/update Findings and Errors (2026-12-15) |
+| `ai-features`, `architecture`, `frontend`, `backend`, `security-review`, `architecture.md`, `maturity.yml` MVP-18, `GUIDE.md`, architect, ui-reviewer, README, SOURCES, THIRD_PARTY_NOTICES | Agent-tool and agent-UI rules rewritten from TrueForge and AG-UI; applied only when that part exists. Runtimes not bundled. Consistency: backend and frontend route to `ai-features`; architecture records the harness choice; MVP-18 names tool secrets and streamed output (2026-12-20) |
 
 ## New in this kit
 
@@ -65,7 +66,7 @@ Not copied: `evanke-slicksheet` (personal, not general-purpose).
 | `skill-scout` + `manifest.json` | vercel-labs `find-skills`; skills CLI audits (Gen, Socket, Snyk) |
 | `learn` | ECC `continuous-learning-v2` (small scoped items); Compound Engineering `ce-compound` (capture only verified lessons) |
 | `dead-code` | Knip docs ("adopt gradually": baseline, rules, `--max-issues`); Vulture and deptry docs (confidence levels, whitelists); repowise dead-code tool comparison (2026) |
-| `ai-features` | Original; eval-driven development practice (golden sets, model-graded rubrics), OWASP Top 10 for LLM applications (prompt injection, insecure output handling), OpenTelemetry GenAI conventions |
+| `ai-features` | Original; eval-driven development practice (golden sets, model-graded rubrics), OWASP Top 10 for LLM applications (prompt injection, insecure output handling), OpenTelemetry GenAI conventions. Agent-runtime ideas rewritten from [truefoundry/trueforge](https://github.com/truefoundry/trueforge) (sandbox secrets, deferred tools, large-result offload, compute aggregates in code) and [ag-ui-protocol/ag-ui](https://github.com/ag-ui-protocol/ag-ui) (untrusted stream, real user consent). Runtimes and SDKs not bundled; Rattle not added (2026-12-20) |
 | `agents/*.md` (planner, architect, explorer, implementer, verifier, reviewer, security-auditor, data-reviewer, ui-reviewer, evaluator, debugger) | Cursor and Claude Code subagent docs; ECC agent roles |
 
 ## External skills (installed by the skills CLI, copy mode, pinned in `skills-lock.json`)
@@ -99,3 +100,5 @@ Credit for each idea goes only to that source. Keep [THIRD_PARTY_NOTICES.md](THI
 | [bmad-code-org/BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) | MIT | Requirements and architecture artifacts before code (in `kickoff`); BMad trademarks stay with BMad Code, LLC |
 | [vercel-labs/skills](https://github.com/vercel-labs/skills) — `find-skills` | MIT | Search skills.sh, prefer trusted/high-install sources, ask otherwise (in `skill-scout`) |
 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) — `constraint-driven-development` | MIT | Never lower the quality bar (in `quality-gate`) |
+| [truefoundry/trueforge](https://github.com/truefoundry/trueforge) | MIT | Sandbox secrets stay in the harness; deferred tool schemas; large tool results kept out of context; aggregates computed in code (in `ai-features`, `architecture`). Runtime not bundled |
+| [ag-ui-protocol/ag-ui](https://github.com/ag-ui-protocol/ag-ui) | MIT | Streamed agent output and tool payloads are untrusted; an action is approved only after the user approves it (in `ai-features`, `frontend`, `security-review`). Protocol and SDKs not bundled |

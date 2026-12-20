@@ -24,10 +24,12 @@ How the system is shaped and why. Decided in stage 3 with **architecture**. Mark
 <!-- Authentication method/provider; how authorization decisions are made. -->
 
 ## AI features
-<!-- Only if the product calls models (see ai-features). Eval thresholds and baselines live in ops.md. -->
+<!-- Only if the product calls models (see ai-features). Eval thresholds and baselines live in ops.md. If the product needs an agent runtime or a user-facing agent UI, record the chosen harness or protocol here after asking. -->
 
 | Feature | Model / provider | Output schema | Latency / cost budget | Failure behavior | Data sent to provider |
 |---------|------------------|---------------|-----------------------|------------------|-----------------------|
+
+Harness / UI protocol: none, unless the product needs a ready agent server or a user-facing agent stream and the user said yes.
 
 ## Integrations
 <!-- External services, what we send/receive, failure behavior. -->

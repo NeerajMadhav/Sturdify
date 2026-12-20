@@ -44,6 +44,8 @@ Credit for these ideas goes only to the sources below. Sturdify rewrote them int
 | Split work into reviewable PRs; keep a PR merge-ready (conflicts → threads → CI); fresh-context second-opinion review | [Cursor](https://cursor.com) built-in skills `split-to-prs`, `autopilot`, `review-bugbot`, `review-security` | No license declared; ideas only, rewritten — no text copied | `git-workflow`, `code-review`, `security-review` |
 | LLM council: independent lenses, anonymized peer review, chairman synthesis | [aiwithremy/claude-skills-llm-council](https://github.com/aiwithremy/claude-skills-llm-council) (Ole Lehmann), method from [karpathy/llm-council](https://github.com/karpathy/llm-council) | No license declared in either; ideas only, rewritten — no text copied | `architecture`, `brainstorm` |
 | Back-of-envelope capacity estimate; cache stampede prevention | `system-design` skill by maddhruv ([AbsolutelySkilled](https://github.com/AbsolutelySkilled/AbsolutelySkilled)) | MIT (declared in its SKILL.md) | `architecture`, `performance` |
+| Agent harness practices: sandbox secrets, deferred tools, large-result offload, aggregates in code | [truefoundry/trueforge](https://github.com/truefoundry/trueforge) | MIT, TrueFoundry | `ai-features`, `architecture` (ideas only; runtime not bundled) |
+| Agent-to-UI trust rules: untrusted streamed output; consent before side effects | [ag-ui-protocol/ag-ui](https://github.com/ag-ui-protocol/ag-ui) | MIT, CopilotKit / AG-UI | `ai-features`, `frontend`, `security-review` (ideas only; protocol and SDKs not bundled) |
 
 ## Public standards and tool docs (referenced, not copied)
 

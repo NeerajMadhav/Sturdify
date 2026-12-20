@@ -116,7 +116,7 @@ checks:
       status: unknown
       evidence: ""
     - id: MVP-18
-      check: AI features (n/a if none) - output schema-validated, input/output guardrails, every call traced, eval set passing its threshold in CI, timeout and fallback
+      check: AI features (n/a if none) - output schema-validated, input/output guardrails, agent-tool secrets stay on the server when tools exist, streamed agent output treated as untrusted when the UI streams it, every call traced, eval set passing its threshold in CI, timeout and fallback
       status: unknown
       evidence: ""
     - id: MVP-19

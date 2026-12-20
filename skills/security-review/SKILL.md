@@ -59,6 +59,7 @@ Apply a section only when that surface exists. Cookie and CSRF checks need cooki
 ### Input & Output
 - [ ] Injection (SQL, command, XSS, template); path traversal on file operations; SSRF on outbound requests
 - [ ] Output encoding for user-generated content
+- [ ] When the product streams agent output or runs agent tools: streamed text, tool arguments, tool results, and shared UI state validated before the app acts or renders them
 - [ ] Server-side validation for every field the client validates
 - [ ] Uploads: type checked by content, size-limited, outside the web root, non-guessable names
 - [ ] Incoming webhooks verify the provider signature and reject replays

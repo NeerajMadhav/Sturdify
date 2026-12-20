@@ -99,6 +99,7 @@ Target = text after the skill name + conversation context.
 | **integration** | Third-party or internal service boundary |
 | **security-review** | Auth, input, data exposure |
 | **observability** | New prod paths need logs/metrics/traces |
+| **ai-features** | Endpoint calls a model or runs an agent tool |
 | **documentation** | Public API or setup docs changed |
 
 ## Anti-Patterns

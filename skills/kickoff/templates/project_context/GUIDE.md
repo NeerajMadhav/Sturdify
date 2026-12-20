@@ -8,7 +8,7 @@ This folder is the project's memory. The agent reads it before working, and upda
 |------|---------------|
 | `product.md` | Users, problem, non-goals, success metrics, glossary |
 | `requirements.md` | Feature list with priorities, assumptions, plus the client's original words |
-| `architecture.md` | System shape, tenancy, auth, decisions |
+| `architecture.md` | System shape, tenancy, auth, AI features when the product calls models, decisions |
 | `data.md` | Entities, migrations, backups (if the product stores data) |
 | `security.md` | Roles, secrets, threats |
 | `ops.md` | Exact run, test, and lint commands; environments |

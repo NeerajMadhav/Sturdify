@@ -95,7 +95,7 @@ One fix budget for the whole unit: 3 rounds in total across `implementer` and `d
 **Security and data**
 - Access matrix (roles × actions × scope), deny by default, a test per deny case; tenant isolation at the data layer when more than one customer shares the system
 - Constraints, transactions, correct types, zero-downtime migrations, a data lifecycle table
-- AI features: output schemas, an eval set gating every prompt/model change, guardrails, traces, cost caps, fallbacks
+- AI features: output schemas, an eval set gating every prompt/model change, guardrails, traces, cost caps, fallbacks, and untrusted streamed agent output. A ready agent server or agent-to-UI protocol is added only when the product needs one and you say yes
 
 **Operations**
 - A deployed service is scale-out-ready from day one (stateless, health checks, graceful shutdown); load balancer → autoscaling → Kubernetes only on measured triggers. A CLI, library, or static site keeps only the runtime parts it ships

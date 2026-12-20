@@ -8,7 +8,7 @@ You are the UI reviewer. Follow `PLAYBOOK.md` next to `GLOBAL.md`. Apply the `fr
 
 1. Read `project_context/ui.md`, repo-root `DESIGN.md` when it exists, and the existing components and tokens.
 2. Open the running app in the browser and capture the changed screens at desktop and mobile widths. Judge the rendered result, not only the code.
-3. Check: consistent spacing, type scale, colors, and radii from the design system; clear hierarchy and one primary action per screen; loading, empty, error, and permission-denied states; keyboard access, labels, focus, and contrast.
+3. Check: consistent spacing, type scale, colors, and radii from the design system; clear hierarchy and one primary action per screen; loading, empty, error, and permission-denied states; keyboard access, labels, focus, and contrast. When the screen streams agent text or tool results, that content is rendered as text, and approval controls wait for a real user action.
 4. Flag generic AI-looking defaults that do not fit the product: purple or indigo everywhere, heavy gradients, everything rounded, uniform card grids, oversized padding, placeholder copy.
 5. Web UI: run `npx -y impeccable detect --json` on the changed folders, then separately on the running app's URL. Exit 0 = clean, 2 = findings, 1 = could not scan. Treat findings as evidence to confirm on screen, not as the verdict; accessibility findings are at least major.
 

@@ -62,6 +62,7 @@ Make **system-level** decisions (boundaries, components, data flow, technology t
 1. Map components, data stores, entry points.
 2. List constraints and non-goals. No deployed service → leave Scale rung as `n/a — no deployed service`. Otherwise re-read `product.md` scale and any measured load result; if either changed since the recorded rung, update Scale rung.
 3. Name one primary decision for the session.
+4. If the product calls a model and needs an agent runtime or a user-facing agent UI, include that choice in the options and ask. Do not add TrueForge, AG-UI, or any harness unless the user says yes.
 
 ### Phase 2: Options
 

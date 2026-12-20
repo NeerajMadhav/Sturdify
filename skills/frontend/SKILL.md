@@ -67,6 +67,7 @@ Before building, write 5 lines in the plan unit or `ui.md`: screen's job, primar
 | **performance** | Render or bundle slowness |
 | **accessibility** | WCAG, keyboard, screen reader, ARIA |
 | **testing-strategy** | Component or E2E coverage gaps |
+| **ai-features** | Screen shows agent chat, streamed tool results, or an approval interrupt |
 
 ## Forms and data checklist
 
@@ -76,6 +77,7 @@ Before building, write 5 lines in the plan unit or `ui.md`: screen's job, primar
 - [ ] Auth tokens in httpOnly cookies or the auth library's secure storage — never `localStorage`
 - [ ] No secrets or privileged keys in the bundle; only public env vars (`NEXT_PUBLIC_`, `VITE_`)
 - [ ] User content rendered escaped (no raw `dangerouslySetInnerHTML` / `v-html` without sanitizing)
+- [ ] When the screen shows agent chat: streamed text, tool results, and shared chat state treated as untrusted; approval controls fire only after the user approves
 
 ## a11y Quick Check
 
