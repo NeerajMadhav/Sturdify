@@ -1,11 +1,7 @@
 ---
 name: maturity-gate
 description: >
-  Load when scoring how ready a project is — prototype, demo, client MVP, or production — with evidence.
-  Triggers on: "is this production ready", "is this an MVP or a prototype", "maturity score",
-  "can clients use this", "what is missing for production", "readiness check", "harden this project".
-  Do NOT use for: the release checklist itself — the user runs /deployment.
-  Do NOT use for: reviewing one diff — use code-review or security-review.
+  Score readiness with evidence: prototype, demo, client MVP, production. Triggers on: "is this production ready", "is this an MVP", "can clients use this", "what is missing for production", "readiness check", "harden this project". Do NOT use for: the release checklist (/deployment).
 ---
 
 # Maturity Gate
@@ -25,13 +21,16 @@ Input = text after the skill name + conversation context.
 1. **Cumulative levels:** `prototype` → `demo` → `client-mvp` → `production`. A level counts only when it and every lower level pass.
 2. **Evidence or it did not happen.** Each `pass` cites a file path, test name, CI job, or command output. No evidence → `unknown`, which blocks like `fail`.
 3. **`n/a` needs a reason.** E.g. tenant isolation is `n/a` only if `product.md` says single customer.
-4. **Human sign-off on high-risk checks:** auth, tenant isolation, backups/restore, secrets → show the evidence; write `pass` only after the user confirms it.
+4. **Correct wrong scores.** A `pass` whose evidence no longer holds (file gone, test failing, setting changed) → set it back with the new evidence and say so, whoever wrote it.
+5. **Human sign-off on high-risk checks:** auth, tenant isolation, backups/restore, secrets → show the evidence; write `pass` only after the user confirms it.
 
 ## Workflow
 
 ### Phase 1: Fit checks, then load them
 
 Read `product.md`, `requirements.md`, the code, and which of `ui.md`, `backend.md`, `data.md`, and `ml.md` exist. A missing context file means that part is absent only when those sources also show no such part.
+
+First add what is new: compare ids with `../kickoff/templates/project_context/maturity.yml`. A template id missing from this project's file → append it at its level with status `unknown`, and tell the user which were added.
 
 Fit `project_context/maturity.yml` before scoring, and again when this skill is asked to re-fit after the project gains a part:
 
@@ -77,13 +76,23 @@ For levels up to and including `target_level`:
 
 ## Cross-Skill Routing
 
+Owner skill per check (every template id has one):
+
 | Skill | When |
 |---|---|
-| **security-review** | Auth, authz, tenancy, secrets, or rate-limit checks fail |
-| **testing-strategy** | P0 paths lack tests |
-| **observability** | Logging, request IDs, alerts missing |
-| **db-schema** | Migrations unversioned or no rollback path |
-| **performance** | Load evidence required and missing |
+| **backend** | PR-1, DE-3, DE-4, MVP-4, MVP-16 |
+| **documentation** | PR-2 |
+| **feature-design** | DE-1, MVP-17 |
+| **security-review** | DE-2, MVP-1, MVP-2, MVP-3, MVP-8, MVP-11, MVP-20, MVP-22, MVP-25, PRD-5, PRD-8 |
+| **db-schema** | MVP-5, MVP-12, MVP-14, MVP-23, PRD-1 |
+| **testing-strategy** | MVP-6 |
+| **quality-gate** | MVP-7 |
+| **dependency-upgrade** | MVP-10 |
+| **observability** | MVP-9, MVP-15, PRD-2, PRD-7 |
+| **performance** | MVP-13, PRD-6 |
+| **ai-features** | MVP-18 |
+| **architecture** | MVP-19, MVP-24, PRD-3, PRD-4, PRD-9 |
+| **accessibility** | MVP-21 |
 | **adopt** | No `project_context/` yet |
 | **guide** | What to do after scoring |
 | `/deployment` | Target level reached; release checklist |

@@ -1,20 +1,22 @@
 {
   "name": "sturdify",
-  "version": "0.2.0",
-  "description": "Skills, subagents, and project templates that take AI-built prototypes to a reliable MVP. Works with Cursor, Claude Code, Codex, GitHub Copilot, Windsurf, Kiro, Antigravity, and OpenCode.",
+  "version": "0.3.0",
+  "description": "Skills, subagents, and project templates that take AI-built prototypes to a reliable MVP. Works with any coding agent: Cursor, Claude Code, Codex, GitHub Copilot, Antigravity, many more by name, and any tool that reads AGENTS.md.",
   "private": true,
   "license": "MIT",
   "author": "NeerajMadhav",
   "repository": { "type": "git", "url": "git+https://github.com/NeerajMadhav/sturdify.git" },
   "homepage": "https://github.com/NeerajMadhav/sturdify#readme",
   "bugs": { "url": "https://github.com/NeerajMadhav/sturdify/issues" },
-  "keywords": ["agent-skills", "agents-md", "cursor", "claude-code", "codex", "github-copilot", "windsurf", "kiro", "antigravity", "opencode", "ai-agents", "mvp", "production-readiness"],
+  "keywords": ["agent-skills", "agents-md", "cursor", "claude-code", "codex", "github-copilot", "windsurf", "kiro", "antigravity", "opencode", "grok-build", "ai-agents", "mvp", "production-readiness"],
   "type": "module",
   "bin": { "sturdify": "bin/install.mjs" },
   "scripts": {
     "validate": "node bin/validate.mjs",
+    "updates": "node bin/check-updates.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
     "install-into": "node bin/install.mjs --target"
   },
-  "files": ["bin", "skills", "agents", "templates", ".agents/skills", "skills-lock.json", "README.md", "SOURCES.md", "LICENSE", "THIRD_PARTY_NOTICES.md"],
-  "engines": { "node": ">=18" }
+  "files": ["bin", "skills", "agents", "templates", "hooks", ".claude-plugin", ".agents/skills", "skills-lock.json", "README.md", "SOURCES.md", "LICENSE", "THIRD_PARTY_NOTICES.md"],
+  "engines": { "node": ">=22" }
 }

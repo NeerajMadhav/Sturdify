@@ -1,12 +1,7 @@
 ---
 name: ai-features
 description: >
-  Load when the product itself calls an LLM or ML model: chat, RAG, agents, extraction, classification, summarization,
-  embeddings, or model-backed decisions. Covers output contracts, evals, guardrails, tracing, cost, and fallbacks.
-  Triggers on: "add AI", "LLM feature", "prompt", "RAG", "chatbot", "agent tool", "evals", "hallucination",
-  "guardrails", "prompt injection", "model output is wrong", "switch models", "token cost", "embedding",
-  "fine-tune", "train a model", "training data", "LoRA".
-  Do NOT use for: the coding agent's own behavior or skills — use skill-scout or learn.
+  Product features that call an LLM or model: chat, RAG, agents, extraction, evals, guardrails, cost. Triggers on: "add AI", "RAG", "chatbot", "evals", "hallucination", "prompt injection", "token cost", "switch models", "fine-tune". Do NOT use for: the coding agent's own skills (skill-scout).
 ---
 
 # AI Features
@@ -54,7 +49,9 @@ Input = text after the skill name + conversation context.
 | Prompt | System instructions separate from user and retrieved content; retrieved text delimited and labeled as data; least tools exposed |
 | Tools / actions | Allowlisted tools, schema-validated arguments; server-side authorization on every tool call as the end user; destructive or paid actions run only after the user approves, and never shown as approved otherwise. When the product has agent tools: show tool names first and load full schemas on use if many tools exist; keep secrets on the server; a code or file sandbox gets no provider keys or env secrets; write large tool results to a file with a short preview in context; run counts, totals, filters, and joins in code. When the UI streams agent output: streamed text, tool args, tool results, and shared UI state are untrusted — validate before acting |
 | Output | Schema validation; moderation/safety filter when content reaches end users; grounding check (citations exist in retrieved sources) for factual answers; output encoded before rendering (no raw HTML), including streamed agent text |
-| Budget | Per-request token cap, per-tenant daily spend cap, alert on spend anomaly |
+| Budget | Per-request token cap, per-tenant daily spend cap, alert on spend anomaly. Fixed text (instructions, tool list) first and changing text last, so the provider's prompt cache applies; track the cache hit rate |
+
+**Agents that act** (tools, memory, or other agents) → also cover the [OWASP Top 10 for Agentic Applications](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/): the list and questions are in **security-review** → Agents.
 
 ### Phase 4: Tracing and feedback
 

@@ -1,6 +1,6 @@
 # Data
 
-Main entities, how they relate, and how the schema changes safely. Owned by **db-schema**.
+Main entities, how they relate, and how the schema changes safely. Owned by **db-schema**. Only needed if the product stores data.
 
 ## Entities
 <!-- Entity — key fields — owner (tenant/user) — sensitive fields. -->

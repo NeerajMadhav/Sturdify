@@ -1,11 +1,7 @@
 ---
 name: adopt
 description: >
-  Load when bringing the kit into an existing project that is already in progress.
-  Triggers on: "use the kit on this project", "adopt this repo", "onboard this codebase to the kit",
-  "we are midway through this project", "set up project context for existing code", "where does this project stand".
-  Do NOT use for: empty or brand-new repos — use kickoff instead.
-  Do NOT use for: just understanding code with no intent to adopt the kit — use explore instead.
+  Bring Sturdify into an existing, in-progress codebase and find its stage. Triggers on: "adopt this project", "adopt this repo", "use the kit here", "set up project context for existing code". Do NOT use for: empty repos (kickoff) or only understanding code (explore).
 ---
 
 # Adopt

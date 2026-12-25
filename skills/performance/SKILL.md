@@ -1,11 +1,7 @@
 ---
 name: performance
 description: >
-  Load when investigating or fixing performance issues, slowness, scalability, or load problems.
-  Triggers on: "this is slow", "performance issue", "optimize this", "too many queries",
-  "memory leak", "high CPU", "response time", "bottleneck", "N+1 problem", "make this faster",
-  "load test", "many users", "concurrent requests", "handle traffic".
-  Do NOT use for: premature optimization of code that isn't measured as slow.
+  Measured slowness, load, and scale problems. Triggers on: "this is slow", "too many queries", "N+1", "memory leak", "high CPU", "make this faster", "load test", "concurrent requests". Do NOT use for: optimizing code nobody measured as slow.
 ---
 
 # Performance

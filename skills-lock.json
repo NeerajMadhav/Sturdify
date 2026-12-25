@@ -1,35 +1,27 @@
 {
   "skills": {
     "api-and-interface-design": {
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
-      "computedHash": "f8cb4ee59fe787bf94bfe40086ca4652d3cb738e16805d10acca2da3b80a001e",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "computedHash": "c7c4f1a3e1a52426e7f6c539f170fd4e285948f179cb784c4e13ca4c10cba200",
       "installMode": "copy",
       "skillPath": "skills/api-and-interface-design/SKILL.md",
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
     "ci-cd-and-automation": {
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
-      "computedHash": "307f1eeee27c29693dd6b229b1706f6a867eef5a7f381d4d6f06736a4c230576",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "computedHash": "8d7a53d810223af93c5e5d6b7fe30e49abc760e11134849a6cd4ad7b727ba2e1",
       "installMode": "copy",
       "skillPath": "skills/ci-cd-and-automation/SKILL.md",
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
     "constraint-driven-development": {
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
-      "computedHash": "c0a86ba67b8de55c2b48a1110f294db90c380db0ad9329fae871eeb43d9b5efb",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "computedHash": "c8e379a9fbcde02f2efa24c15fe535814ca41032e370e6c362f3e03bc7573c68",
       "installMode": "copy",
       "skillPath": "skills/constraint-driven-development/SKILL.md",
       "source": "addyosmani/agent-skills",
-      "sourceType": "github"
-    },
-    "find-skills": {
-      "commit": "fc1cc73bceaeba2ffa1d1d8f8a0096663f504c6b",
-      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f",
-      "installMode": "copy",
-      "skillPath": "skills/find-skills/SKILL.md",
-      "source": "vercel-labs/skills",
       "sourceType": "github"
     },
     "frontend-design": {
@@ -41,23 +33,23 @@
       "sourceType": "github"
     },
     "frontend-ui-engineering": {
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
-      "computedHash": "ed0577a6473f4c90b809115925b34402658d320a4da3e47a7614fbe6733a1a82",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "computedHash": "90c4d59a0688d95873431aa6ed2c4b428578ee5923e4c8061a4afa11c80e2ee6",
       "installMode": "copy",
       "skillPath": "skills/frontend-ui-engineering/SKILL.md",
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
     "security-and-hardening": {
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
-      "computedHash": "208e6266166f4a97792a391487f8df528c6a02ad70a0a86ada699836b2a70730",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "computedHash": "c63bd277409dea8d7fc37112a5f0b7dd8883441966a95c1a1888ab10fc1c46b7",
       "installMode": "copy",
       "skillPath": "skills/security-and-hardening/SKILL.md",
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
     "source-driven-development": {
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
       "computedHash": "7ea94f5b906ddc3d02ee198fe73aa255b1b15cc2c5af3cc85147d4f2e86a0781",
       "installMode": "copy",
       "skillPath": "skills/source-driven-development/SKILL.md",
@@ -81,18 +73,26 @@
       "sourceType": "github"
     },
     "vercel-composition-patterns": {
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "computedHash": "f711ed8b16162eaa712abbcdbbae6c926f86c57e60127735fecc3ad0dd85b3fa",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "b65525acaa709f7565aefd21d5def822cb4169cb1e78cd0e4fef630f084ff088",
       "installMode": "copy",
       "skillPath": "skills/composition-patterns/SKILL.md",
       "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     },
     "vercel-react-best-practices": {
-      "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299",
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5b2570ca07db182833ba721f0f2c4482370a91a2d4b494050c3388fb8efe6a05",
       "installMode": "copy",
       "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "installMode": "copy",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
       "source": "vercel-labs/agent-skills",
       "sourceType": "github"
     }

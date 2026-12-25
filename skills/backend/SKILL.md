@@ -1,11 +1,7 @@
 ---
 name: backend
 description: >
-  Load when building, reviewing, or improving server-side code, APIs, services, or data processing.
-  Triggers on: "backend logic", "server error", "API endpoint", "service layer", "data processing",
-  "business logic", "handler", "middleware", "background job", "queue", "server-side".
-  Do NOT use for: frontend or UI code — use frontend instead.
-paths: "**/api/**, **/server/**, **/services/**, **/handlers/**, **/middleware/**, **/controllers/**, **/routes/**"
+  Server-side code: endpoints, services, handlers, middleware, background jobs, queues, data processing. Triggers on: "API endpoint", "service layer", "business logic", "middleware", "background job", "server error". Do NOT use for: UI code (frontend) or contract design (api-design).
 ---
 
 # Backend
@@ -34,7 +30,7 @@ Target = text after the skill name + conversation context.
 
 1. Find similar endpoints/services; note their auth, validation, error handling, and tests to extend.
 2. Read `project_context/architecture.md` (tenancy, auth model), `backend.md` (API conventions, jobs, caching, rate limits), `data.md`, `preferences.md`. This work adds a server or API and `backend.md` is missing → copy `../kickoff/templates/project_context/backend.md`, then fit `maturity.yml` with **maturity-gate** Phase 1. New job, cache, or rate limit → add its row to `backend.md`.
-3. Apply installed skills: **api-and-interface-design** (new/changed contracts), **security-and-hardening** (auth, input, secrets), **supabase-postgres-best-practices** (any Postgres schema, query, RLS).
+3. Apply installed skills: **api-and-interface-design** (new/changed contracts), **supabase** (Supabase projects), **security-and-hardening** (auth, input, secrets), **supabase-postgres-best-practices** (any Postgres schema, query, RLS).
 
 ### Phase 2: Implement or review
 

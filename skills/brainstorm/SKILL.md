@@ -1,10 +1,7 @@
 ---
 name: brainstorm
 description: >
-  Load when the user wants to explore ideas, compare approaches, think through options, or plan before building.
-  Triggers on: "thinking about", "what if we", "how should we approach", "exploring", "not sure where to start",
-  "what are the options", "brainstorm", "let's think through".
-  Do NOT use for: tasks where the user has already decided what to build and wants implementation.
+  Explore ideas and compare directions before anything is decided. Triggers on: "what if we", "not sure where to start", "what are the options", "brainstorm", "let's think through". Do NOT use for: work already decided (feature-design, plan).
 ---
 
 # Brainstorm
@@ -25,6 +22,8 @@ Explore **what** to do and **which direction** before any spec or code. Output c
 3. **Product before implementation:** behavior, scope, success criteria. File paths and APIs come later.
 4. **YAGNI:** prefer the smallest option that delivers meaningful value.
 
+5. **Check facts before they decide.** An option that rests on a current fact (price, limit, licence, a product's existence) → look it up ([Research](../PLAYBOOK.md#part-4-research)) and cite it.
+
 **Input:** text after the skill name plus conversation context.
 Empty → ask: "What would you like to explore? Describe the problem, idea, or decision in a sentence or two."
 
@@ -32,7 +31,7 @@ Empty → ask: "What would you like to explore? Describe the problem, idea, or d
 
 ### Phase 1: Orient
 
-1. Read project guidance (`AGENTS.md`, `CLAUDE.md`, `README.md`, `.cursor/rules/`, `.claude/` when present).
+1. Read project guidance (`README.md`, `AGENTS.md`, and any agent rules files in the repo).
 2. Find similar or adjacent features and constraints.
 3. Classify scope: lightweight / standard / deep.
 

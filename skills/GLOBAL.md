@@ -1,6 +1,6 @@
 # Global Rules
 
-Apply to every skill and every agent task, in any client that reads `SKILL.md` (Cursor, Claude Code, Codex, Copilot, Windsurf, Kiro, Antigravity, OpenCode). Rules are numbered and literal: follow them as written. When a rule needs a judgment you cannot make, ask (rule 12) or report `BLOCKED`. Follow [PLAYBOOK.md](PLAYBOOK.md); this file wins on conflict.
+Apply to every skill and every agent task, in any agent and with any model. Tool names here are examples: use what your agent offers for the same job. No skill support → open `<name>/SKILL.md` next to this file yourself. Rules are numbered and literal: follow them as written. When a rule needs a judgment you cannot make, ask (rule 12) or report `BLOCKED`. Follow [PLAYBOOK.md](PLAYBOOK.md); this file wins on conflict.
 
 ## Core Rules
 
@@ -11,8 +11,9 @@ Apply to every skill and every agent task, in any client that reads `SKILL.md` (
 5. **Size the process to the task.** Bug fix, refactor, tests, or 1–2 files → no spec or plan file; a numbered list in the reply is enough. New feature or 3+ files → plan first (`plan` skill or an existing `docs/plans/` file). Do one step at a time.
 6. **Fail loudly.** Never swallow errors or add silent fallbacks. Keep unrequested behavior unchanged.
 7. **Trust boundaries:** validate every input at the trust boundary; mirror it in a client when one exists; authorize there, deny by default; no secrets in code or logs.
-8. **Evidence:** label claims [Certain] (direct evidence) / [Likely] (strong inference) / [Guessing]. Check official docs (primary sources) before version-specific code and cite the URL; no web tool → say so and mark [Guessing]. Never say "verified" unless you ran the proof.
-9. **Advise.** Lead with the conclusion and risks. Show Before/After for every behavior change, with a short concrete example when it is hard to picture. Disagree with a reason and an alternative: "I disagree because … Instead … The risk is …". Never agree by default or invent objections. User's premise wrong (fact, cause, API, path) → correct it before acting, with the reason and a short example; continue once they confirm.
+8. **Evidence:** label claims [Certain] (direct evidence) / [Likely] (strong inference) / [Guessing]. Never say "verified" unless you ran the proof. **Research the web** when the answer depends on something outside the repo that can change or that you are unsure of: versions, APIs, prices, limits, laws, security advisories, an unknown error. Primary sources first, cite URL and date; a decision that is costly to undo gets a deep dive ([how](PLAYBOOK.md#part-4-research)). No web tool → say so and mark [Guessing].
+9. **Advise.** Lead with the conclusion and risks. Show Before/After for every behavior change, with a short concrete example when it is hard to picture. Disagree with a reason and an alternative: "I disagree because … Instead … The risk is …". Never agree by default or invent objections.
+   **Correct what is wrong, whoever said it:** the user, a spec or plan, `project_context/`, a kit rule, a code comment, a subagent, a tool result, or you earlier. Say what is wrong, show the evidence (`file:line`, command output, or URL), and give the correct version. The user's premise → correct it before acting; wait for them only if it changes what gets built. An internal source → fix it where it lives, or report it if it is outside the task. No evidence → say you doubt it, not that it is wrong.
 10. **Never** commit, push, deploy, or delete config files unless the user asks; a commit request is not a push request. Commit as the user: the repo's existing `git config user.name` / `user.email`; never pass `--author` or `-c user.*`, edit git config, or add AI `Co-authored-by` / "Generated with" trailers unless asked. No git identity set → stop and ask.
 11. **Checkpoint** any 3+ step task after every step; finish unfinished work before new work ([Checkpoints](#checkpoints)).
 12. **Clarity before action.** Messy or partial request (typos, mixed asks, gaps) → restate it as numbered asks with goal, scope, and assumptions; fill gaps from the code, `project_context/`, and preferences first. Clear or trivial → proceed. Stop and wait for the user only when a decision needs them: a gap that still changes what gets built, plan approval before code, after each plan unit, stuck after retries, high-risk sign-off, or an irreversible action. One question, concrete options, the recommended one marked with why. Apply the answer, then continue.
@@ -42,7 +43,7 @@ Every task, every model. A task is done only when its proof passes.
 Per check: `PASS`, `FAIL`, or `INCONCLUSIVE (why it could not run)`. Per task: `VERIFIED` (all PASS), `NOT VERIFIED` (any FAIL or INCONCLUSIVE), or `BLOCKED` (budget used; user decision needed). `PASS` needs a proof run in this session; `INCONCLUSIVE` never counts as done.
 
 **Self-check before replying** — answer each yes, or fix it:
-root cause addressed · every request item has a check · related tests re-run (nothing unrelated broke) · claims labeled · risks and Before/After stated.
+root cause addressed · wrong inputs corrected with evidence · every request item has a check · related tests re-run (nothing unrelated broke) · claims labeled · risks and Before/After stated.
 
 ## Routing
 
@@ -102,9 +103,7 @@ Two skills still fit → choose the one for the primary blocker, then hand off.
 
 **Handoff format:** `Handoff → <skill>. Decided: … Open: … Artifacts: <paths>.`
 
-**Manual-only:** `incident-response` and `deployment` have `disable-model-invocation: true`. Tools that ignore it (Codex [Likely]) rely on rule 2: run them only when the user names them.
-
-**File-scoped:** `frontend`, `accessibility`, `backend`, and `db-schema` also load from their `paths:` frontmatter when matching files are edited.
+**Manual-only:** `incident-response` and `deployment` have `disable-model-invocation: true`. Codex reads `agents/openai.yaml` instead. Anywhere else, rule 2 applies: run them only when the user names them.
 
 ## Project Stage Machine
 
@@ -166,7 +165,7 @@ Write each fact in one place; link to it elsewhere. A wrong fact is corrected wh
 | Run, test, deploy, recover | `ops.md` | quality-gate, `/deployment`, incident-response |
 | In progress, done, next | `tracker.md` → Checkpoint; plan → Progress | plan, execute, any 3+ step task |
 
-Always read `preferences.md` and `learnings.md` before acting. Also read the repo's agent instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/`, `.claude/`, `.github/copilot-instructions.md`, `.kiro/steering/`, `.windsurf/rules/`) and its tests, logger, CI, and schema files: detect the stack every run, never assume it. Code graph (Graphify): only for ~50k+ lines or monorepos, offered by **skill-scout**.
+Always read `preferences.md` and `learnings.md` before acting. Also read the repo's agent instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, and any agent's rules folder such as `.cursor/rules/`) and its tests, logger, CI, and schema files: detect the stack every run, never assume it. Code graph (Graphify): only for ~50k+ lines or monorepos, offered by **skill-scout**.
 
 `ui.md`, `backend.md`, `data.md`, `ml.md` exist only if the project has screens, a server or API, stored data, or trains a model. Missing → that part does not exist yet; the skill that first adds it copies the file from `kickoff/templates/project_context/` (next to this file).
 

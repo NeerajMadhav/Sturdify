@@ -2,15 +2,15 @@
 
 [![validate](https://github.com/NeerajMadhav/Sturdify/actions/workflows/validate.yml/badge.svg)](https://github.com/NeerajMadhav/Sturdify/actions/workflows/validate.yml)
 [![License: MIT](https://img.shields.io/github/license/NeerajMadhav/Sturdify)](LICENSE)
-[![Node.js 18+](https://img.shields.io/badge/node-%3E%3D18-339933)](package.json)
+[![Node.js 22+](https://img.shields.io/badge/node-%3E%3D22-339933)](package.json)
 
 Make AI-built prototypes sturdy enough for real users.
 
-Agent skills, subagents, and project templates that take a project from raw client requirements — or a half-built, AI-generated prototype — to a reliable MVP that 20–50 real people can use, one stage at a time, with evidence at every step. Works with the main Agent-Skills clients: Cursor, Claude Code, Codex, GitHub Copilot, Windsurf, Kiro, Antigravity, and OpenCode.
+Agent skills, subagents, and project templates that take a project from raw client requirements — or a half-built, AI-generated prototype — to a reliable MVP that 20–50 real people can use, one stage at a time, with evidence at every step. Works with any coding agent. Cursor, Claude Code, Codex, GitHub Copilot, Windsurf, Kiro, Antigravity, OpenCode, and Grok Build get their own formats; many more are recognised by name (`--list-tools`), or by the skills folder they already have; anything else works through two open standards (`AGENTS.md` and `.agents/skills/`).
 
 ## Quick start
 
-**Needs:** Node.js 18+ and git. Python 3.11+ only if you later opt into Graphify.
+**Needs:** Node.js 22+ and git. Python 3.11+ only if you later opt into Graphify.
 
 **Once per machine (recommended for solo use).** Every project you open gets the skills, subagents, rules, and git guard, with nothing added to the repo:
 
@@ -28,7 +28,24 @@ npx github:NeerajMadhav/sturdify --target .
 # Windows PowerShell: powershell -File sturdify\scripts\install.ps1 -Target C:\path\to\your-project
 ```
 
-Options: `--tools cursor,claude,codex,copilot,windsurf,kiro,antigravity,opencode` picks the clients (omit to auto-detect; the ids, markers, and paths live in `skills/skill-scout/manifest.json` → `clients`, so adding a client is one entry there), and `--skip-external` installs without downloading external skills. Use one mode per machine and project: having both makes the agent list each skill twice.
+**Claude Code plugin (Claude Code only).** `/plugin marketplace add NeerajMadhav/sturdify`, then `/plugin install sturdify@sturdify`. It brings the skills, subagents, rules, and git guard, but not the external skills or files for other clients. Use the plugin **or** the installer, not both, or everything loads twice.
+
+**Any agent.** Omit `--tools` and the installer finds the agents you use, including one it has no name for if its folder already holds skills (`.newtool/skills/…`). `--tools a,b` picks them instead and is remembered, so later updates need no options; naming another adds it, and `--tools auto` goes back to detection. `--list-tools` shows every name. For an agent nobody has listed and that has no skills yet:
+
+```bash
+node sturdify/bin/install.mjs --target . --tools any                      # it reads AGENTS.md and .agents/skills
+node sturdify/bin/install.mjs --target . --tools any --skills-dir .newtool/skills --rules-file .newtool/rules.md
+```
+
+The extra places are remembered, so updates and `--uninstall` cover them. To support an agent for everyone, add one entry to `skills/skill-scout/manifest.json` → `other_clients`. A chat with no file access can use [docs/short-form.md](docs/short-form.md). `--skip-external` installs without downloading external skills.
+
+| Support | Agents | What they get |
+|---------|--------|---------------|
+| Full | Cursor, Claude Code, Antigravity | Skills, rules, subagents, git guard |
+| No guard, or a partial one | Codex, GitHub Copilot, OpenCode, Grok Build, Gemini CLI | Skills, rules, subagents; Grok's terminal applies only the guard's blocks |
+| Skills and rules | Windsurf, Kiro, and the rest of `--list-tools` | Subagent steps run inline. With `--global`, the installer names each agent whose user-level rules file is not known, so you can paste the rules or pass `--rules-file` |
+
+Use one mode per machine and project: having both makes the agent list each skill twice.
 
 Open the project in your agent and say one of (with a global install, `kickoff` or `adopt` creates `project_context/` from the templates bundled in the kickoff skill):
 
@@ -38,17 +55,21 @@ Open the project in your agent and say one of (with a global install, `kickoff` 
 | Existing code | "Adopt this project into the kit" |
 | Any time | "What next?" — finishes interrupted work first, then gives one next step |
 
-Re-run the installer (same mode) any time to update the kit. Your `project_context/` text is never overwritten: new core template files are added, and template sections missing from your files are appended empty at the end. `ui.md`, `backend.md`, `data.md`, and `ml.md` are created by `kickoff` or `adopt` only when the project has screens, a server or API, stored data, or trains a model.
+**Update:** re-run the installer (same mode). It keeps a record in `.agents/sturdify.json`, so it replaces only files it wrote. A file you edited, or your own skill with the same name, is first copied to `.agents/sturdify-backup/<time>/` and named in the output. Files the kit no longer ships are removed, and external skills move to the newly reviewed version. **Check:** the same command with `--check` shows missing, edited, and out-of-date files and changes nothing (exit 1 = needs an update). **Remove:** the same command with `--uninstall`; `project_context/` and your own files stay.
+
+Installs made before 0.3.0 have no record. The first update backs up every kit file that differs from the new version, so expect a long list once.
+
+Your `project_context/` text is never overwritten: new core template files are added, and template sections missing from your files are appended empty at the end. `ui.md`, `backend.md`, `data.md`, and `ml.md` are created by `kickoff` or `adopt` only when the project has screens, a server or API, stored data, or trains a model.
 
 ## What the installer puts in your project
 
 | What | Where | Read by |
 |------|-------|---------|
 | Kit skills, plus vetted external skills not already in the project's skill folders | `.agents/skills/` | Cursor, Codex, Copilot, OpenCode, Windsurf, Antigravity |
-| Same skills, for clients that don't read `.agents/skills/` | `.claude/skills/`, `.kiro/skills/` when those clients are selected | Claude Code, Kiro |
-| 11 subagents | `.cursor/agents/`, `.claude/agents/` (converted) | Cursor, Claude Code |
+| Same skills, for clients that don't read `.agents/skills/` | `.claude/skills/`, `.kiro/skills/`, `.grok/skills/`, `.trae/skills/`, … when those clients are selected | Agents with their own folder |
+| 11 subagents, in each client's format | `.cursor/agents/`, `.claude/agents/`, `.codex/agents/`, `.grok/agents/`, `.github/agents/`, `.opencode/agents/`, `.agents/agents/`, `.gemini/agents/` | Cursor, Claude Code, Codex, Grok Build, Copilot, OpenCode, Antigravity, Gemini CLI |
 | Always-on rules | Managed block in `AGENTS.md`; `CLAUDE.md` imports it when Claude Code is selected (the others read `AGENTS.md` directly) | All Agent-Skills clients |
-| Git guard hook (asks before commit, push, merge, pull, rebase, and git config writes; blocks `--author`, identity changes, AI trailers, skipped hooks; a best-effort backstop to rule 10, not a sandbox) | `.cursor/hooks.json` (only if absent), `.cursor/hooks/git-guard.mjs` | Cursor |
+| Git guard hook (asks before commit, push, merge, pull, rebase, git config writes, publishing with `gh`, and commands that discard work such as `reset --hard`; blocks `--author`, identity changes, AI trailers, skipped hooks; a best-effort backstop to rule 10, not a sandbox) | `.cursor/hooks.json`, `.claude/settings.json`, `.agents/hooks.json` (created only if absent, otherwise the entry to add is printed), with the script in a `hooks/` folder beside it | Cursor, Claude Code, Antigravity; Grok Build's terminal reads the same files but applies only the blocks. Codex hooks cannot ask, so it gets none |
 | Project source of truth | `project_context/` (templates: `skills/kickoff/templates/project_context/`) | All |
 
 With `--global` the same pieces go to your home folder instead, and no project files are written:
@@ -56,14 +77,14 @@ With `--global` the same pieces go to your home folder instead, and no project f
 | What | Where |
 |------|-------|
 | Kit skills + all external skills (core and every stack skill, so no project needs its own) | `~/.agents/skills/` (shared), plus `~/.claude/skills/`, `~/.kiro/skills/`, `~/.gemini/config/skills/` when those clients are selected; `skill-scout` adds later ones with `skills add -g` |
-| Subagents | `~/.cursor/agents/`, `~/.claude/agents/` (editor only; Cloud Agents don't read them) |
-| Always-on rules, one user-level file per selected client | Cursor `~/.cursor/rules/sturdify.mdc` · Claude Code `~/.claude/CLAUDE.md` · Codex `~/.codex/AGENTS.md` · Copilot `~/.copilot/copilot-instructions.md` · Windsurf `~/.codeium/windsurf/memories/global_rules.md` (6,000-char limit) · Kiro `~/.kiro/steering/AGENTS.md` · Antigravity `~/.gemini/GEMINI.md` · OpenCode `~/.config/opencode/AGENTS.md`. `CODEX_HOME`, `COPILOT_HOME`, `KIRO_HOME`, and `OPENCODE_CONFIG_DIR` are honoured. Cursor documents User Rules (Customize → Rules), not this file; if the rule doesn't show there, paste `templates/AGENTS.block.md` into a User Rule |
-| Git guard | `~/.cursor/hooks/git-guard.mjs`, added to `~/.cursor/hooks.json` next to your existing hooks (old file kept as `hooks.json.bak`) |
+| Subagents | `~/.cursor/agents/`, `~/.claude/agents/`, `~/.codex/agents/`, `~/.grok/agents/`, `~/.copilot/agents/`, `~/.config/opencode/agents/`, `~/.gemini/config/agents/` (editor only; Cloud Agents don't read them) |
+| Always-on rules, one user-level file per selected client | Cursor `~/.cursor/rules/sturdify.mdc` · Claude Code `~/.claude/CLAUDE.md` · Codex `~/.codex/AGENTS.md` · Copilot `~/.copilot/copilot-instructions.md` · Windsurf `~/.codeium/windsurf/memories/global_rules.md` (6,000-char limit) · Kiro `~/.kiro/steering/AGENTS.md` · Antigravity `~/.gemini/GEMINI.md` · OpenCode `~/.config/opencode/AGENTS.md` · Grok Build `~/.grok/AGENTS.md` (its docs name the folder, not the file; confirm with `grok inspect`). `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `GROK_HOME`, `COPILOT_HOME`, `KIRO_HOME`, and `OPENCODE_CONFIG_DIR` are honoured. Cursor documents User Rules (Customize → Rules), not this file; if the rule doesn't show there, paste `templates/AGENTS.block.md` into a User Rule |
+| Git guard | Added to `~/.cursor/hooks.json`, `~/.claude/settings.json`, and `~/.gemini/config/hooks.json` next to your existing hooks (old file kept as `.bak`) |
 | `project_context/` | Created per project by `kickoff` or `adopt` when you ask |
 
-- **Auto-detect** (when `--tools` is omitted): a client is selected when its project folder (project install), its home config folder, or its CLI on PATH is found; PATH is checked by looking at the folders, so nothing is run. Nothing found → Cursor, and the installer says so. Force a set with `--tools …`.
+- **Auto-detect** (when `--tools` is omitted): a client is selected when its project folder (project install), its home config folder, or its CLI on PATH is found; PATH is checked by looking at the folders, so nothing is run. Nothing found → the shared `AGENTS.md` and `.agents/skills/` only, and the installer says so. Force a set with `--tools …`.
 - **Cursor may list each skill twice** when both `.agents/skills/` and `.claude/skills/` exist (how Cursor handles that isn't documented). The copies are identical, so either works. If you don't use Claude Code here, install with `--tools cursor,codex`.
-- **External skills:** a core set plus skills matched to the detected stack (React/Next, Postgres, Supabase), downloaded through the skills CLI at the commit pinned in `skills-lock.json`, so upstream changes arrive only after a reviewed lock update (`skill-scout` shows the `npx skills check` diff and asks before updating). A project install skips the UI core skills when the project has no screens. A global install keeps them. An external skill already in this install's skill folders is left in place (a project install ignores your home folder, so the committed repo is complete for teammates). Only a needed skill that is missing is installed. The skills CLI audit and the optional scanner are a first filter, not protection: [Trail of Bits got malicious skills past them](https://blog.trailofbits.com/2026/06/03/the-sorry-state-of-skill-distribution/), so the pin and the reviewed diff are the real control. Audit WARN/FAIL at HIGH or CRITICAL is removed. If [SkillSpector](https://github.com/NVIDIA/SkillSpector) is installed (optional, Python 3.12/3.13), every external skill is also scanned statically: a CRITICAL finding removes it; any other non-SAFE result is flagged for review (static scans flag keywords in documentation skills, so review rather than auto-remove). Offline, bundled copies are used. `--skip-external` skips downloads.
+- **External skills:** a core set plus skills matched to the detected stack (React/Next, Postgres, Supabase; dependency files of a dozen ecosystems are read, listed in the manifest → `stack_files`, and your `.gitignore` is respected), downloaded through the skills CLI at the commit pinned in `skills-lock.json`, so upstream changes arrive only after a reviewed lock update (`skill-scout` shows the `npx skills check` diff and asks before updating). A project install skips the UI core skills when the project has no screens. A global install keeps them. Each selected client's folder is checked on its own, so a client you add later gets the same skills. A project install ignores your home folder, so the committed repo is complete for teammates. Your own copy of an external skill, or one you edited, is left alone. The skills CLI audit and the optional scanner are a first filter, not protection: [Trail of Bits got malicious skills past them](https://blog.trailofbits.com/2026/06/03/the-sorry-state-of-skill-distribution/), so the pin and the reviewed diff are the real control. A HIGH or CRITICAL audit rating blocks the skill, offline too (`policy.known_audits`). To accept one after reading its report, add it to `policy.audit_exceptions` in the manifest. Today that blocks `ci-cd-and-automation` (Snyk CRITICAL) and `supabase` (Snyk HIGH). If the skills CLI shows no audit (it skips it when `DO_NOT_TRACK` is set), the installer says so and relies on the reviewed pin. If [SkillSpector](https://github.com/NVIDIA/SkillSpector) is installed (optional, Python 3.12/3.13), every external skill is also scanned statically: a CRITICAL finding removes it; any other non-SAFE result is flagged for review (static scans flag keywords in documentation skills, so review rather than auto-remove). Offline, bundled copies are used. `--skip-external` skips downloads.
 
 ## How work flows
 
@@ -79,11 +100,13 @@ With `--global` the same pieces go to your home folder instead, and no project f
 
 One fix budget for the whole unit: 3 rounds in total across `implementer` and `debugger`, then the unit is marked blocked and you're asked, with a recommendation. Progress is checkpointed after every step, so an interrupted session resumes where it stopped.
 
-**Checkpoints for any large task**, not just plans: `project_context/tracker.md` → **Checkpoint** always shows the task in progress, its steps, what's done (with evidence), the exact next step, and blockers; plans also keep a **Progress** checklist and a **Resume** line. A new chat — or a different tool — reads it first, checks "done" against the code and `git status`, and continues. Only the main agent writes it, so parallel subagents can't overwrite each other. Ask "what next?" to see it. No subagent support → the same steps run inline. Checking agents are read-only; if a sandbox blocks a test run they report INCONCLUSIVE and the main agent runs it — never a silent pass.
+**Checkpoints for any large task**, not just plans: `project_context/tracker.md` → **Checkpoint** always shows the task in progress, its steps, what's done (with evidence), the exact next step, and blockers; plans also keep a **Progress** checklist and a **Resume** line. A new chat — or a different tool — reads it first, checks "done" against the code and `git status`, and continues. Only the main agent writes it, so parallel subagents can't overwrite each other. Ask "what next?" to see it. No subagent support → the same steps run inline. Checking agents have no file-editing tools. Those that run tests do have a shell and could write through it, so `execute` compares `git status` before and after them. If a sandbox blocks a test run they report INCONCLUSIVE and the main agent runs it — never a silent pass.
 
 ## What the kit enforces
 
 **Product and process**
+- Wrong input is corrected with evidence, whether it comes from you, a plan, a kit file, or another agent
+- Facts outside the repo that can change are looked up on the web, with sources; costly decisions get a deeper look (`PLAYBOOK.md` Part 4)
 - Requirements, users, and architecture are written down before code; P0/P1/Later priorities; one question at a time with a recommendation
 - Traceability: feature IDs link spec → plan → tests → commits; one trace ID across the parts that exist
 - Lessons and preferences kept as one-sentence entries, compacted at 350 lines with an archive (`learn`)
@@ -128,10 +151,14 @@ The checks behind each level live in `project_context/maturity.yml` (template: `
 ## Maintaining the kit
 
 ```bash
-npm run validate        # or: node bin/validate.mjs  /  powershell -File scripts\validate.ps1
+npm run validate        # structure; or: node bin/validate.mjs  /  powershell -File scripts\validate.ps1
+npm test                # behaviour: git guard, installer, external skills, stack detection
+npm run updates         # needs the network: newer pinned skills, skills CLI, or agents to review; also runs weekly in CI
+node evals/run-triggers.mjs   # do the descriptions pick the right skill? one model call through your own CLI
+claude plugin validate . --strict
 skillspector scan .agents/skills --recursive --no-llm --fail-on-incomplete           # before a release: bundled skills
 skillspector scan skills --recursive --max-skills 50 --no-llm --fail-on-incomplete   # kit skills
-skillspector scan agents --no-llm --fail-on-incomplete; skillspector scan templates/cursor --no-llm --fail-on-incomplete   # agents, git guard hook
+skillspector scan agents --no-llm --fail-on-incomplete; skillspector scan templates/hooks --no-llm --fail-on-incomplete   # agents, git guard hook
 npx skills check        # moving an external-skill pin: read each diff link, then `npx skills update <names> -p -y` updates .agents/skills and skills-lock.json
 ```
 
@@ -139,17 +166,20 @@ On managed Windows machines, Microsoft Defender's attack-surface-reduction rule 
 
 With SkillSpector 2.13.9, kit skills report 24 known findings (2 HIGH, 22 MEDIUM, none CRITICAL), all reviewed: anti-pattern lines like "…without approval", a security checklist naming "access tokens", the "update skills" trigger, unpinned `npx` in docs (deliberate: latest version plus the skills CLI audit), and no `allowed-tools` frontmatter. Agents and the git guard scan SAFE. Triage only new ones.
 
-The validator checks skill frontmatter against the Agent Skills spec, that every skill appears in the `GLOBAL.md` trigger table, size budgets (`GLOBAL.md` ≤ 20 KB, skills ≤ 9 KB), routing references, markdown links and anchors, subagent frontmatter, the skill-scout manifest, and `maturity.yml`. Run it after every edit; record what changed in `SOURCES.md`.
+The validator checks skill frontmatter against the Agent Skills spec, that every skill appears in the `GLOBAL.md` trigger table, size budgets (`GLOBAL.md` ≤ 20 KB, skills ≤ 9 KB, descriptions ≤ 330 characters each and 11,000 in total), routing references, markdown links and anchors, subagent frontmatter, the skill-scout manifest, `maturity.yml` and its owner skills, the plugin files, and trigger-eval coverage. Run it after every edit; record what changed in `SOURCES.md`.
 
 | Path | Contents |
 |------|----------|
 | `skills/` | 37 skills + `GLOBAL.md` (core rules, Done loop, routing, stage machine, checkpoints, knowledge base, model routing incl. small models) + `PLAYBOOK.md` (the task steps every agent follows) |
 | `agents/` | 11 subagents |
 | `skills/kickoff/templates/project_context/` | `project_context/` templates (inside a skill so global installs carry them) |
-| `templates/` | The `AGENTS.md` block and Cursor hooks (`templates/cursor/`) |
+| `templates/` | The `AGENTS.md` block and the git guard (`templates/hooks/`) |
+| `.claude-plugin/`, `hooks/` | Claude Code plugin: manifest, marketplace entry, hooks |
+| `test/`, `evals/` | Behaviour tests; prompts that must pick each skill |
+| `docs/short-form.md` | The playbook as one prompt, for a model without the kit |
 | `.agents/skills/`, `skills-lock.json` | Bundled external skills (offline fallback) and their pinned versions |
 | `skills/skill-scout/manifest.json` | Auto-install policy, core and stack-matched skills, ask-first tools |
-| `bin/` | `install.mjs`, `validate.mjs` (cross-platform); `scripts/` has Windows wrappers |
+| `bin/` | `install.mjs` (parts in `lib/`), `validate.mjs` (cross-platform); `scripts/` has Windows wrappers |
 | `SOURCES.md` | Origin of every skill and what changed |
 
 ## License

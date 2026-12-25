@@ -1,11 +1,7 @@
 ---
 name: verify
 description: >
-  Load when proving implementation matches spec, plan, or a falsifiable claim with local evidence.
-  Triggers on: "verify this", "prove it works", "did this fix it", "does this meet the spec",
-  "show me evidence", "check against acceptance criteria", "self-audit", "traceability check".
-  Do NOT use for: vague quality claims without measurable criteria — ask for falsifiable claim first.
-  Do NOT use for: active debugging without a fix to verify — use debug first.
+  Prove a claim, fix, or spec with evidence from a real run. Triggers on: "verify this", "prove it works", "did this fix it", "does this meet the spec", "show me evidence", "check against acceptance criteria". Do NOT use for: vague quality claims, or finding a cause (debug).
 ---
 
 # Verify

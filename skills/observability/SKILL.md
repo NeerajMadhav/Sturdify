@@ -1,10 +1,7 @@
 ---
 name: observability
 description: >
-  Load when adding or reviewing logs, metrics, traces, or alerts for production code.
-  Triggers on: "add logging", "add metrics", "observability", "instrument this", "OpenTelemetry",
-  "tracing", "monitoring", "alert on", "correlation ID", "structured logs", "RED metrics".
-  Do NOT use for: fixing slowness without instrumentation plan — use performance first. Do NOT use for: active outage — use /incident-response.
+  Logs, metrics, traces, alerts, and correlation IDs. Triggers on: "add logging", "add metrics", "tracing", "monitoring", "OpenTelemetry", "alert on", "structured logs". Do NOT use for: slowness itself (performance) or a live outage (/incident-response).
 ---
 
 # Observability
@@ -52,6 +49,10 @@ Announce `Active skill: <name> — <one-line goal>`. Different skill fits → st
 - [ ] Client errors and unhandled rejections captured with release version and the request/trace ID (the repo's error tracker, e.g. Sentry)
 - [ ] Core Web Vitals or page timing for key pages when the stack supports it
 - [ ] No PII, tokens, or form contents in client telemetry
+
+### Product events (only when `product.md` names a success metric)
+- [ ] One event per step toward that metric, named in one place, so the metric can be read from data and not guessed
+- [ ] No PII in events; ask for consent where the law requires it
 
 ### Audit trail
 - [ ] Admin, permission, and data-changing actions write an audit entry (actor, action, target, time; tenant only when the product has tenants) separate from debug logs, retained per `data.md` when the product stores data

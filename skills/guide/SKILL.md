@@ -1,10 +1,7 @@
 ---
 name: guide
 description: >
-  Load when the user needs to know where the project stands and what to do next in the kit's stage machine.
-  Triggers on: "what next", "what should I do now", "where are we", "guide me", "next step",
-  "what stage are we in", "I'm lost", "how do I continue", "status of the project".
-  Do NOT use for: doing the next step itself — guide only points; the named skill does the work.
+  Where the project stands and the one next step. Triggers on: "what next", "where are we", "guide me", "next step", "what stage are we in", "I'm lost", "how do I continue". Do NOT use for: doing that step (the named skill does it).
 ---
 
 # Guide

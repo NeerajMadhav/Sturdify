@@ -1,10 +1,7 @@
 ---
 name: compound
 description: >
-  Load when capturing a solved problem, non-obvious fix, or repeatable pattern for future sessions.
-  Triggers on: "document this solution", "write up this fix", "save for next time",
-  "write this up", "compound", "what did we learn", "add to solutions", after a non-trivial debug or incident.
-  Do NOT use for: trivial typos or one-line fixes with no reusable lesson.
+  Write up a solved problem or repeatable pattern in docs/solutions/. Triggers on: "document this solution", "write up this fix", "save for next time", "what did we learn", after a non-trivial debug or incident. Do NOT use for: one-line lessons (learn).
 ---
 
 # Compound

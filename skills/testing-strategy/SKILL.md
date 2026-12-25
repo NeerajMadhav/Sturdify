@@ -1,11 +1,7 @@
 ---
 name: testing-strategy
 description: >
-  Load when deciding what to test, writing tests, validation scenarios, or identifying coverage gaps.
-  Triggers on: "write tests", "what should we test", "testing strategy", "coverage gaps",
-  "test this feature", "validation cases", "test scenarios", "e2e test", "integration test",
-  "unit test", "acceptance criteria tests", "how do I test this".
-  Do NOT use for: debugging failing tests where the root cause is a code bug — use debug instead.
+  Decide what to test and write the tests: unit, integration, end-to-end. Triggers on: "write tests", "what should we test", "coverage gaps", "test scenarios", "e2e test", "how do I test this". Do NOT use for: a test failing because of a code bug (debug).
 ---
 
 # Testing Strategy

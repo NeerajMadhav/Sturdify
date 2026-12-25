@@ -1,10 +1,7 @@
 ---
 name: code-review
 description: >
-  Load when the user wants feedback on existing code, a diff, or a pull request.
-  Triggers on: "review this", "check this code", "look at this PR", "any issues here",
-  "is this good", "what do you think of this", "before I merge".
-  Do NOT use for: debugging a broken feature — use debug instead.
+  Review a diff, pull request, or existing code for bugs and risk. Triggers on: "review this", "check this code", "look at this PR", "any issues here", "before I merge". Do NOT use for: something that is broken (debug) or security only (security-review).
 ---
 
 # Code Review

@@ -3,7 +3,15 @@
     "trusted_owners": ["vercel-labs", "anthropics", "supabase", "addyosmani", "prisma", "microsoft", "stripe", "neondatabase", "cloudflare", "mcollina", "github"],
     "auto_install_min_installs": 10000,
     "block_audit_levels": ["HIGH", "CRITICAL"],
+    "skills_cli": "skills@1.12.2",
     "install_flags": ["--copy", "-y"],
+    "audit_exceptions": [],
+    "audit_exceptions_format": "Accept a blocked rating only after reading the report: { \"skill\", \"commit\" (the pinned one), \"level\", \"reason\", \"approved_by\", \"date\" }. A new commit or a different level needs a new entry",
+    "known_audits": {
+      "supabase": { "commit": "c9be0e931b7930f7d02126d04774d904c381e7d7", "level": "HIGH", "detail": "Snyk W007, 2026-12-22: a CI fallback puts an access token in a request header" },
+      "ci-cd-and-automation": { "commit": "702dac3bb2282d8c88c003acb15070e21331cd08", "level": "CRITICAL", "detail": "Snyk E004, 2026-12-22: vague instruction to provision .env files in CI" }
+    },
+    "known_audits_why": "Last ratings seen for the pinned commits. Used when the live audit is unavailable, so an offline install cannot skip the gate",
     "scanner": {
       "tool": "skillspector",
       "source": "https://github.com/NVIDIA/SkillSpector",
@@ -17,8 +25,8 @@
     "skills": ".agents/skills",
     "rules": "AGENTS.md",
     "skills_cli": "cursor",
-    "default_clients": ["cursor"],
-    "why": "The Agent Skills contract every client reads. skills_cli is the -a value that writes the shared folder; default_clients is used only when no client is detected"
+    "default_clients": ["any"],
+    "why": "The open standard most agents read: AGENTS.md for rules, .agents/skills for skills. skills_cli is the -a value that writes the shared folder; default_clients is used only when no client is detected"
   },
   "clients": [
     {
@@ -26,26 +34,29 @@
       "detect": { "project": [".cursor", ".cursorrules"], "home": [".cursor"], "cli": ["cursor-agent", "cursor"] },
       "skill_dirs": { "project": [], "global": [] },
       "rules": { "project": [], "global": [{ "path": ".cursor/rules/sturdify.mdc", "format": "cursor-rule" }] },
-      "subagents": { "format": "cursor", "dir": ".cursor/agents" }, "hooks": "cursor"
+      "subagents": { "format": "cursor", "dir": ".cursor/agents" }, "hooks": { "format": "cursor", "dir": ".cursor" }
     },
     {
       "id": "claude", "name": "Claude Code", "skills_cli": "claude-code",
-      "detect": { "project": [".claude", "CLAUDE.md"], "home": [".claude"], "cli": ["claude"] },
-      "skill_dirs": { "project": [".claude/skills"], "global": [".claude/skills"] },
-      "rules": { "project": [{ "path": "CLAUDE.md", "format": "import" }], "global": [{ "path": ".claude/CLAUDE.md" }] },
-      "subagents": { "format": "claude", "dir": ".claude/agents" }
+      "detect": { "project": [".claude", "CLAUDE.md"], "home": ["${CLAUDE_CONFIG_DIR:-.claude}"], "cli": ["claude"] },
+      "skill_dirs": { "project": [".claude/skills"], "global": ["${CLAUDE_CONFIG_DIR:-.claude}/skills"] },
+      "rules": { "project": [{ "path": "CLAUDE.md", "format": "import" }], "global": [{ "path": "${CLAUDE_CONFIG_DIR:-.claude}/CLAUDE.md" }] },
+      "subagents": { "format": "claude", "dir": ".claude/agents", "global_dir": "${CLAUDE_CONFIG_DIR:-.claude}/agents" }, "hooks": { "format": "claude", "dir": ".claude", "global_dir": "${CLAUDE_CONFIG_DIR:-.claude}" }
     },
     {
       "id": "codex", "name": "Codex", "skills_cli": "codex",
       "detect": { "project": [".codex"], "home": ["${CODEX_HOME:-.codex}"], "cli": ["codex"] },
       "skill_dirs": { "project": [], "global": [] },
-      "rules": { "project": [], "global": [{ "path": "${CODEX_HOME:-.codex}/AGENTS.md" }] }
+      "rules": { "project": [], "global": [{ "path": "${CODEX_HOME:-.codex}/AGENTS.md" }] },
+      "subagents": { "format": "codex", "dir": ".codex/agents", "global_dir": "${CODEX_HOME:-.codex}/agents" },
+      "note": "Codex hooks cannot ask for approval, so no git guard is installed there; rule 10 and Codex's own approval prompts apply"
     },
     {
       "id": "copilot", "name": "GitHub Copilot", "skills_cli": "github-copilot",
       "detect": { "project": [".github/copilot-instructions.md", ".github/skills", ".github/instructions"], "home": ["${COPILOT_HOME:-.copilot}"], "cli": ["copilot"] },
       "skill_dirs": { "project": [], "global": [] },
-      "rules": { "project": [], "global": [{ "path": "${COPILOT_HOME:-.copilot}/copilot-instructions.md" }] }
+      "rules": { "project": [], "global": [{ "path": "${COPILOT_HOME:-.copilot}/copilot-instructions.md" }] },
+      "subagents": { "format": "copilot", "dir": ".github/agents", "global_dir": "${COPILOT_HOME:-.copilot}/agents" }
     },
     {
       "id": "windsurf", "name": "Windsurf", "skills_cli": "windsurf",
@@ -60,26 +71,128 @@
       "rules": { "project": [], "global": [{ "path": "${KIRO_HOME:-.kiro}/steering/AGENTS.md" }] }
     },
     {
-      "id": "antigravity", "name": "Antigravity", "skills_cli": "antigravity",
-      "detect": { "project": [".agent"], "home": [".gemini/antigravity", ".gemini/antigravity-cli", ".gemini/config"], "cli": ["agy", "antigravity"] },
+      "id": "antigravity", "name": "Antigravity", "aliases": ["antigravity-cli"], "skills_cli": "antigravity",
+      "detect": { "project": [".agent"], "home": [".gemini/antigravity", ".gemini/antigravity-cli", ".gemini/antigravity-ide", ".gemini/config"], "cli": ["agy", "antigravity"] },
       "skill_dirs": { "project": [], "global": [".gemini/config/skills"] },
-      "rules": { "project": [], "global": [{ "path": ".gemini/GEMINI.md" }] }
+      "rules": { "project": [], "global": [{ "path": ".gemini/GEMINI.md" }] },
+      "subagents": { "format": "antigravity", "dir": ".agents/agents", "global_dir": ".gemini/config/agents", "models": { "haiku": "flash" } },
+      "hooks": { "format": "antigravity", "dir": ".agents", "global_dir": ".gemini/config" }
     },
     {
       "id": "opencode", "name": "OpenCode", "skills_cli": "opencode",
       "detect": { "project": [".opencode", "opencode.json", "opencode.jsonc"], "home": ["${OPENCODE_CONFIG_DIR:-.config/opencode}"], "cli": ["opencode"] },
       "skill_dirs": { "project": [], "global": [] },
-      "rules": { "project": [], "global": [{ "path": "${OPENCODE_CONFIG_DIR:-.config/opencode}/AGENTS.md" }] }
+      "rules": { "project": [], "global": [{ "path": "${OPENCODE_CONFIG_DIR:-.config/opencode}/AGENTS.md" }] },
+      "subagents": { "format": "opencode", "dir": ".opencode/agents", "global_dir": "${OPENCODE_CONFIG_DIR:-.config/opencode}/agents" }
+    },
+    {
+      "id": "grok", "name": "Grok Build", "skills_cli": "grok",
+      "detect": { "project": [".grok"], "home": ["${GROK_HOME:-.grok}"], "cli": ["grok"] },
+      "skill_dirs": { "project": [".grok/skills"], "global": [] },
+      "rules": { "project": [], "global": [{ "path": "${GROK_HOME:-.grok}/AGENTS.md" }] },
+      "subagents": { "format": "cursor", "dir": ".grok/agents", "global_dir": "${GROK_HOME:-.grok}/agents" },
+      "note": "Grok Build: run 'grok inspect' to confirm it lists the Sturdify rules file. It reads the git guard from .claude/settings.json or .cursor/hooks.json, and only denials apply there"
     }
   ],
+  "other_clients": {
+    "why": "Every other agent: folders and home markers from the skills CLI's own table (skills@1.12.2, MIT). They all get the shared folders; 'skill_dirs' lists extra ones. Same fields as 'clients', all optional. An agent missing here still works with --tools any, plus --skills-dir and --rules-file if it reads other places",
+    "list": [
+      {"id":"any","name":"Any other agent","aliases":["universal","other"],"note":"Any other agent: it works if your tool reads AGENTS.md and .agents/skills. If it uses other places, re-run with --skills-dir and --rules-file"},
+      {"id":"gemini-cli","name":"Gemini CLI","aliases":["gemini"],"detect":{"project":[".gemini"],"cli":["gemini"]},"rules":{"project":[{"path":"GEMINI.md","format":"import"}],"global":[{"path":".gemini/GEMINI.md"}]},"subagents":{"format":"gemini","dir":".gemini/agents"}},
+      {"id":"astrbot","name":"AstrBot","detect":{"home":[".astrbot"]},"skill_dirs":{"project":["data/skills"],"global":[".astrbot/data/skills"]}},
+      {"id":"eve","name":"Eve","skill_dirs":{"project":["agent/skills"],"global":[]},"note":"Eve is a framework for building agents, so it is never auto-detected; pass --tools eve"},
+      {"id":"aider-desk","name":"AiderDesk","detect":{"home":[".aider-desk"]},"skill_dirs":{"project":[".aider-desk/skills"],"global":[".aider-desk/skills"]}},
+      {"id":"bob","name":"IBM Bob","detect":{"home":[".bob"]},"skill_dirs":{"project":[".bob/skills"],"global":[".bob/skills"]}},
+      {"id":"codearts-agent","name":"CodeArts Agent","detect":{"home":[".codeartsdoer"]},"skill_dirs":{"project":[".codeartsdoer/skills"],"global":[".codeartsdoer/skills"]}},
+      {"id":"codebuddy","name":"CodeBuddy","detect":{"project":[".codebuddy"],"home":[".codebuddy"]},"skill_dirs":{"project":[".codebuddy/skills"],"global":[".codebuddy/skills"]}},
+      {"id":"codemaker","name":"Codemaker","detect":{"home":[".codemaker"]},"skill_dirs":{"project":[".codemaker/skills"],"global":[".codemaker/skills"]}},
+      {"id":"continue","name":"Continue","detect":{"project":[".continue"],"home":[".continue"]},"skill_dirs":{"project":[".continue/skills"],"global":[".continue/skills"]}},
+      {"id":"forgecode","name":"ForgeCode","detect":{"home":[".forge"]},"skill_dirs":{"project":[".forge/skills"],"global":[]}},
+      {"id":"inference-sh","name":"inference.sh","detect":{"home":[".inferencesh"]},"skill_dirs":{"project":[".inferencesh/skills"],"global":[".inferencesh/skills"]}},
+      {"id":"jazz","name":"Jazz","detect":{"project":[".jazz"],"home":[".jazz"]},"skill_dirs":{"project":[".jazz/skills"],"global":[]}},
+      {"id":"kode","name":"Kode","detect":{"home":[".kode"]},"skill_dirs":{"project":[".kode/skills"],"global":[".kode/skills"]}},
+      {"id":"lingma","name":"Lingma","detect":{"home":[".lingma"]},"skill_dirs":{"project":[".lingma/skills"],"global":[".lingma/skills"]}},
+      {"id":"moxby","name":"Moxby","detect":{"home":[".moxby"]},"skill_dirs":{"project":[".moxby/skills"],"global":[".moxby/skills"]}},
+      {"id":"neovate","name":"Neovate","detect":{"home":[".neovate"]},"skill_dirs":{"project":[".neovate/skills"],"global":[".neovate/skills"]}},
+      {"id":"adal","name":"AdaL","detect":{"home":[".adal"]},"skill_dirs":{"project":[".adal/skills"],"global":[".adal/skills"]}},
+      {"id":"terramind","name":"Terramind","detect":{"home":[".terramind"]},"skill_dirs":{"project":[".terramind/skills"],"global":[".terramind/skills"]}},
+      {"id":"tinycloud","name":"Tinycloud","detect":{"home":[".tinycloud"]},"skill_dirs":{"project":[".tinycloud/skills"],"global":[".tinycloud/skills"]}},
+      {"id":"trae","name":"Trae","detect":{"project":[".trae"],"home":[".trae"]},"skill_dirs":{"project":[".trae/skills"],"global":[".trae/skills"]}},
+      {"id":"trae-cn","name":"Trae CN","detect":{"home":[".trae-cn"]},"skill_dirs":{"project":[".trae/skills"],"global":[".trae-cn/skills"]}},
+      {"id":"cortex","name":"Cortex Code","detect":{"home":[".snowflake/cortex"]},"skill_dirs":{"project":[],"global":[".snowflake/cortex/skills"]}},
+      {"id":"ona","name":"Ona","detect":{"home":[".ona"]},"skill_dirs":{"project":[],"global":[".ona/skills"]}},
+      {"id":"openclaw","name":"OpenClaw","detect":{"home":[".openclaw"]},"skill_dirs":{"project":[],"global":[".openclaw/skills"]}},
+      {"id":"hermes-agent","name":"Hermes Agent","detect":{"home":["${HERMES_HOME:-.hermes}"]},"skill_dirs":{"project":[],"global":["${HERMES_HOME:-.hermes}/skills"]},"note":"Hermes Agent on Windows keeps its skills in %LOCALAPPDATA%/hermes: set HERMES_HOME to that folder, then re-run"},
+      {"id":"amp","name":"Amp","detect":{"home":[".config/amp"]}},
+      {"id":"autohand-code","name":"Autohand Code CLI","detect":{"home":["${AUTOHAND_HOME:-.autohand}"]}},
+      {"id":"augment","name":"Augment","detect":{"home":[".augment"]}},
+      {"id":"cline","name":"Cline","detect":{"home":[".cline"]}},
+      {"id":"codestudio","name":"Code Studio","detect":{"home":[".codestudio"]}},
+      {"id":"command-code","name":"Command Code","detect":{"home":[".commandcode"]}},
+      {"id":"crush","name":"Crush","detect":{"home":[".config/crush"]}},
+      {"id":"deepagents","name":"Deep Agents","detect":{"home":[".deepagents"]}},
+      {"id":"devin","name":"Devin for Terminal","detect":{"home":[".config/devin"]}},
+      {"id":"dexto","name":"Dexto","detect":{"home":[".dexto"]}},
+      {"id":"droid","name":"Droid","detect":{"home":[".factory"]}},
+      {"id":"firebender","name":"Firebender","detect":{"home":[".firebender"]}},
+      {"id":"fx","name":"fx","detect":{"home":[".fx"]}},
+      {"id":"goose","name":"Goose","detect":{"home":[".config/goose"]}},
+      {"id":"junie","name":"Junie","detect":{"home":[".junie"]}},
+      {"id":"kilo","name":"Kilo Code","detect":{"home":[".kilo",".kilocode"]}},
+      {"id":"kimchi","name":"Kimchi","detect":{"home":[".config/kimchi"]}},
+      {"id":"kimi-code-cli","name":"Kimi Code CLI","detect":{"home":[".kimi-code",".kimi"]}},
+      {"id":"loaf","name":"Loaf","detect":{"home":[".loaf"]}},
+      {"id":"mcpjam","name":"MCPJam","detect":{"home":[".mcpjam"]}},
+      {"id":"minimax-code","name":"MiniMax Code","detect":{"home":[".minimax"]}},
+      {"id":"mistral-vibe","name":"Mistral Vibe","detect":{"home":["${VIBE_HOME:-.vibe}"]}},
+      {"id":"mux","name":"Mux","detect":{"home":[".mux"]}},
+      {"id":"openhands","name":"OpenHands","detect":{"home":[".openhands"]}},
+      {"id":"pi","name":"Pi","detect":{"home":[".pi/agent"]}},
+      {"id":"posit-assistant","name":"Posit Assistant","detect":{"home":[".posit/assistant",".positai"]}},
+      {"id":"qoder","name":"Qoder","detect":{"home":[".qoder"]}},
+      {"id":"qoder-cn","name":"Qoder CN","detect":{"home":[".qoder-cn"]}},
+      {"id":"qwen-code","name":"Qwen Code","detect":{"home":["${QWEN_HOME:-.qwen}"]}},
+      {"id":"reasonix","name":"Reasonix","detect":{"home":["${REASONIX_HOME:-.reasonix}"]}},
+      {"id":"rovodev","name":"Rovo Dev","detect":{"home":[".rovo",".rovodev"]}},
+      {"id":"roo","name":"Roo Code","detect":{"home":[".roo"]}},
+      {"id":"sarvam-code","name":"Sarvam Code","detect":{"home":["${SARVAM_HOME:-.sarvam}"]}},
+      {"id":"tabnine-cli","name":"Tabnine CLI","detect":{"home":[".tabnine"]}},
+      {"id":"warp","name":"Warp","detect":{"home":[".warp"]}},
+      {"id":"zed","name":"Zed","detect":{"home":[".config/zed"]}},
+      {"id":"zcode","name":"ZCode","detect":{"home":[".zcode"]}},
+      {"id":"zencoder","name":"Zencoder","aliases":["zenflow"],"detect":{"home":[".zencoder"]}},
+      {"id":"pochi","name":"Pochi","detect":{"home":[".pochi"]}},
+      {"id":"replit","name":"Replit","detect":{"project":[".replit"]}},
+      {"id":"promptscript","name":"PromptScript","detect":{"project":[".promptscript","promptscript.yaml"]}}
+    ]
+  },
+  "stack_files": {
+    "why": "Which files name a project's dependencies, and how to read them. 'format' picks a parser in bin/lib/detect.mjs; 'pattern' is a multi-line regex whose first matching group is the name. Add a language by adding a row",
+    "list": [
+      {"file":"^package\\.json$","format":"json","keys":["dependencies","devDependencies","peerDependencies"]},
+      {"file":"^composer\\.json$","format":"json","keys":["require","require-dev"]},
+      {"file":"^pyproject\\.toml$","format":"pyproject"},
+      {"file":"^requirements.*\\.(txt|in)$","pattern":"^\\s*([A-Za-z0-9][A-Za-z0-9_.-]*)"},
+      {"file":"^Pipfile$","pattern":"^\\s*[\"']?([A-Za-z0-9][\\w.-]*)[\"']?\\s*="},
+      {"file":"\\.prisma$","pattern":"^\\s*provider\\s*=\\s*\"(?!prisma-client)([\\w-]+)\"","prefix":"prisma:"},
+      {"file":"^go\\.mod$","pattern":"^\\s*(?:require\\s+)?([\\w-]+(?:\\.[\\w-]+)+/\\S+)\\s+v\\d"},
+      {"file":"^Cargo\\.toml$","pattern":"^\\s*(?:\\[(?:[^\\]]*\\.)?(?:dev-|build-)?dependencies\\.([\\w-]+)\\]|([A-Za-z][\\w-]*)\\s*=\\s*[\"{])"},
+      {"file":"^Gemfile$|\\.gemspec$","pattern":"^\\s*(?:gem|\\w+\\.add_\\w*dependency)[\\s(]+[\"']([\\w-]+)"},
+      {"file":"^pom\\.xml$","pattern":"<artifactId>\\s*([\\w.-]+)\\s*</artifactId>"},
+      {"file":"\\.gradle(\\.kts)?$|\\.versions\\.toml$","pattern":"[\"'][\\w.-]+:([\\w.-]+)(?::[^\"']*)?[\"']"},
+      {"file":"\\.(cs|fs|vb)proj$|^Directory\\.Packages\\.props$","pattern":"<Package(?:Reference|Version)\\s+Include=\"([\\w.-]+)\""},
+      {"file":"^mix\\.exs$","pattern":"\\{:(\\w+),"},
+      {"file":"^pubspec\\.yaml$","pattern":"^ {2}([a-z]\\w*):"},
+      {"file":"^(docker-)?compose.*\\.ya?ml$","pattern":"^\\s*image:\\s*[\"']?(?:[\\w.:-]+/)*([\\w-]+)"}
+    ]
+  },
   "screens": {
     "deps": ["react", "next", "vue", "svelte", "nuxt", "astro", "angular", "@angular/core", "solid-js", "preact", "react-native", "expo"],
-    "extensions": [".tsx", ".jsx", ".vue", ".svelte", ".astro", ".html", ".dart"],
-    "skip_dirs": ["node_modules", "dist", "build", "out", "target", "coverage", "vendor", "venv", "__pycache__"],
+    "extensions": [".tsx", ".jsx", ".vue", ".svelte", ".astro", ".html", ".dart", ".blade.php", ".html.erb", ".haml", ".slim", ".twig", ".hbs", ".ejs", ".pug", ".jinja", ".heex", ".templ", ".cshtml", ".razor", ".xaml", ".storyboard", "AndroidManifest.xml"],
+    "skip_dirs_why": "Used with the project's own .gitignore, which is read when the project is a git repo", "skip_dirs": ["node_modules", "dist", "build", "out", "target", "coverage", "vendor", "venv", "__pycache__"],
     "why": "Signals that a project has screens; core entries with needs:screens are skipped without them. Hidden folders are always skipped"
   },
   "core": [
-    { "source": "vercel-labs/skills", "skill": "find-skills", "why": "Search and install skills from skills.sh" },
     { "source": "addyosmani/agent-skills", "skill": "frontend-ui-engineering", "needs": "screens", "why": "Production UI that does not look AI-generated" },
     { "source": "anthropics/skills", "skill": "frontend-design", "needs": "screens", "why": "Deliberate visual direction grounded in the product's subject" },
     { "source": "vercel-labs/agent-skills", "skill": "web-design-guidelines", "needs": "screens", "why": "Review UI against interface guidelines", "bundle": false },
@@ -89,6 +202,9 @@
     { "source": "addyosmani/agent-skills", "skill": "source-driven-development", "why": "Check official docs on the web before version-specific code; cite sources" },
     { "source": "addyosmani/agent-skills", "skill": "ci-cd-and-automation", "why": "CI pipeline that enforces lint, types, tests, build, and audit on every change" }
   ],
+  "retired": [
+    { "skill": "find-skills", "why": "skill-scout does the same job with the kit's security gates" }
+  ],
   "ask_first": [
     { "when": "Codebase is large or unfamiliar (~50k+ lines, monorepo, several services)", "source": "graphify-labs/graphify", "skill": "graphify", "requires": "Python 3.11+ and uv; then `uv tool install graphifyy`", "why": "Local AST knowledge graph for call paths and dependencies; docs/media pass uses the model, so confirm data handling" },
     { "when": "The user asks for a map, diagram, or picture of the system, or adopt of an unfamiliar codebase with several components", "source": "tt-a1i/archify", "skill": "archify", "requires": "Node.js 18+", "why": "Interactive HTML map of components, one request path, and external services. Install archify only, not archify-pr. Make a page or a PR diagram only when the user asks. Gitignore .archify/. A passing diagram is not proof the system works." },
@@ -97,7 +213,7 @@
   "conditional": [
     { "signals": ["react", "next"], "source": "vercel-labs/agent-skills", "skill": "vercel-react-best-practices", "why": "React and Next.js performance rules" },
     { "signals": ["react", "next"], "source": "vercel-labs/agent-skills", "skill": "vercel-composition-patterns", "why": "Scalable React component composition" },
-    { "signals": ["postgres", "pg", "psycopg", "asyncpg", "prisma:postgresql", "supabase", "@supabase/supabase-js", "supabase/"], "source": "supabase/agent-skills", "skill": "supabase-postgres-best-practices", "why": "Postgres schema, RLS, index, and query rules" },
+    { "signals": ["postgres", "postgresql", "postgis", "pg", "psycopg", "asyncpg", "prisma:postgresql", "github.com/jackc/pgx", "github.com/lib/pq", "gorm.io/driver/postgres", "tokio-postgres", "npgsql", "postgrex", "supabase", "@supabase/supabase-js", "supabase/"], "source": "supabase/agent-skills", "skill": "supabase-postgres-best-practices", "why": "Postgres schema, RLS, index, and query rules" },
     { "signals": ["@supabase/supabase-js", "supabase/"], "source": "supabase/agent-skills", "skill": "supabase", "why": "Supabase auth, storage, edge functions" }
   ]
 }

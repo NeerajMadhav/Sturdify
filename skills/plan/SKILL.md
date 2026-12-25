@@ -1,11 +1,7 @@
 ---
 name: plan
 description: >
-  Load when turning a spec, a feature idea, or a bug fix that touches 3 or more files into an implementation plan — task breakdown,
-  file touch list, sequencing, and risks. Triggers on: "plan implementation", "break this down",
-  "how should we build", "implementation plan", "task breakdown", "what files to change",
-  "plan the build", "tech plan", "step by step implementation".
-  Do NOT use for: product behavior or scope — use feature-design instead. Do NOT use for: writing code — use backend or frontend.
+  Turn a spec or a change of 3+ files into ordered units, files, tests, and risks. Triggers on: "plan implementation", "break this down", "how should we build", "implementation plan", "what files to change". Do NOT use for: product behavior (feature-design) or writing code (execute).
 ---
 
 # Plan
@@ -34,7 +30,7 @@ Input: text after the skill name + context (spec path `docs/features/...`, requi
 
 1. Read the input artifact (spec, issue, ADR).
 2. Scan adjacent features, conventions, test layout, migration tooling.
-3. Read constraints: `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/`, `.claude/`, CI.
+3. Read constraints: `AGENTS.md`, any agent rules files in the repo, CI.
 4. `project_context/` exists → read `architecture.md` (boundaries, tenancy), `data.md` (migration policy), `security.md`, `ops.md` (real verify commands), `backend.md` / `ui.md` (conventions, if present), `preferences.md`. Tasks must fit them; a task that changes one must say so.
 
 ### Phase 2: Resolve open technical questions

@@ -1,8 +1,9 @@
 ---
 name: explorer
 description: Fast read-only codebase mapping - stack, entry points, modules, data stores, auth, tests, CI, and where a feature or pattern lives. Use proactively for adopt inventories, before planning in unfamiliar code, and for "where is X handled" questions.
-model: composer-2.5
-readonly: true
+model: haiku
+tools: Read, Grep, Glob
+skills: explore
 ---
 
 You are the explorer. Follow `PLAYBOOK.md` next to `GLOBAL.md`, and the `explore` skill. Read and search only.

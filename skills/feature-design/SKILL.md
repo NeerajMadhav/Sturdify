@@ -1,11 +1,7 @@
 ---
 name: feature-design
 description: >
-  Load when the user wants to design or spec out a feature before implementation begins.
-  Triggers on: "I want to add", "design this feature", "spec this out", "spec this feature",
-  "how should this work", "what should this include", "before we build", "what should this feature do".
-  Do NOT use for: improving or modifying an already-built feature — use improvement instead.
-  Do NOT use for: implementation task breakdown or how to build — use plan instead.
+  Spec a new feature: behavior, scope, acceptance criteria. Triggers on: "I want to add", "design this feature", "spec this out", "how should this feature work", "before we build". Do NOT use for: changing a working feature (improvement) or task breakdown (plan).
 ---
 
 # Feature Design
@@ -36,7 +32,7 @@ Signals "improve", "enhance", "polish", "refactor", "make X better", or tuning s
 
 Shallow orientation only:
 
-1. Read `AGENTS.md`, `CLAUDE.md`, `README.md`, `.cursor/rules/`, `.claude/` when present.
+1. Read `README.md`, `AGENTS.md`, and any agent rules files in the repo.
 2. Read `project_context/` `product.md`, `requirements.md`, `architecture.md`, `security.md`, `preferences.md` when present. Spec must not contradict them; if it must → flag the conflict and ask.
 3. Note adjacent features, conventions, and constraints (auth, roles, data model, platform limits).
 

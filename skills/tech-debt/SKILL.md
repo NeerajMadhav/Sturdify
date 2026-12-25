@@ -1,10 +1,7 @@
 ---
 name: tech-debt
 description: >
-  Load when identifying, categorizing, or prioritizing technical debt in a codebase.
-  Triggers on: "tech debt", "the codebase is messy", "code health", "legacy code", "hard to maintain",
-  "this doesn't scale", "what should we clean up", "codebase health".
-  Do NOT use for: refactoring a specific known piece of code — use refactor instead.
+  Inventory and rank technical debt across the repo. Triggers on: "tech debt", "the codebase is messy", "code health", "legacy code", "what should we clean up". Do NOT use for: refactoring one known piece of code (refactor).
 ---
 
 # Tech Debt

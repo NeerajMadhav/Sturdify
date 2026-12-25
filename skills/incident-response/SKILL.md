@@ -1,10 +1,7 @@
 ---
 name: incident-response
 description: >
-  Load when something is broken in production or an urgent live issue needs immediate triage.
-  Triggers on: "production is down", "something broke", "urgent", "live issue", "users are affected",
-  "incident", "outage", "postmortem", "this just broke in prod".
-  Do NOT use for: non-urgent bugs in development — use debug instead.
+  Live production outage: stabilize, then investigate; manual only, the user runs /incident-response. Triggers on: "production is down", "users are affected", "outage", "live issue", "postmortem". Do NOT use for: development bugs (debug).
 disable-model-invocation: true
 ---
 

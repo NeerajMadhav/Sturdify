@@ -1,11 +1,7 @@
 ---
 name: architecture
 description: >
-  Load when the user is making technology decisions, designing systems, or evaluating architectural approaches.
-  Triggers on: "how should we structure this", "design this system", "should we use X or Y",
-  "architecture decision", "tech decision", "how do these pieces fit", "system design",
-  "council this", "pressure-test this decision".
-  Do NOT use for: single-file code decisions — use code-review or refactor instead.
+  System design and technology decisions with trade-offs. Triggers on: "how should we structure this", "should we use X or Y", "system design", "tech decision", "council this", "pressure-test this decision". Do NOT use for: single-file choices (code-review, refactor).
 ---
 
 # Architecture

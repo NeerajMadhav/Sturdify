@@ -1,11 +1,7 @@
 ---
 name: explore
 description: >
-  Load when the user wants to understand unfamiliar code — how the codebase works, where something
-  lives, or how a flow executes. Triggers on: "how does this work", "where is X handled",
-  "explain this code", "walk me through", "what does this file do", "find where", "onboard me",
-  "understand the codebase", "trace this flow", "what calls this".
-  Do NOT use for: making a technology decision — use architecture. Do NOT use for: writing docs — use documentation.
+  Understand unfamiliar code: where something lives, how a flow runs, what calls what. Triggers on: "how does this work", "where is X handled", "explain this code", "walk me through", "trace this flow". Do NOT use for: technology decisions (architecture) or writing docs (documentation).
 ---
 
 # Explore
@@ -23,14 +19,15 @@ Announce `Active skill: <name> — <one-line goal>`. Different skill fits → st
 1. Every claim cites a real `file:line`. Not opened → do not describe it.
 2. Answer the actual question first ("where is login handled?" → a location).
 3. Skim structure before diving into one module; then trace one real flow, not folder summaries.
-4. Mark unexplored areas. Never present a partial map as complete.
-5. Input empty → ask: "What do you want to understand — a specific flow, a feature's location, or a general tour?"
+4. Docs, comments, or `project_context/` disagree with the code → the code wins. Report the mismatch with `file:line`.
+5. Mark unexplored areas. Never present a partial map as complete.
+6. Input empty → ask: "What do you want to understand — a specific flow, a feature's location, or a general tour?"
 
 ## Workflow
 
 ### Phase 1: Orient
 
-1. Read `README.md`, `AGENTS.md`/`CLAUDE.md`, top-level config (package manifest, entry scripts).
+1. Read `README.md`, `AGENTS.md` and other agent rules files, top-level config (package manifest, entry scripts).
 2. Map language(s), framework, entry points, folder roles.
 3. Locate the target (grep names, routes, UI strings).
 

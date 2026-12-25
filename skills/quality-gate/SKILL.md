@@ -1,10 +1,7 @@
 ---
 name: quality-gate
 description: >
-  Load to enforce coding rules with real tools — lint, type checks, tests, coverage, secret scan, static security analysis,
-  dependency audit — and to set them up when missing. Triggers on: "run the checks", "quality gate", "coding standards",
-  "set up lint", "SonarQube", "Semgrep", "is the code clean", "enforce rules", before merge, after execute, maturity-gate CI checks failing.
-  Do NOT use for: proving acceptance criteria — use verify. Do NOT use for: subjective review — use code-review.
+  Run and set up lint, types, tests, coverage, secret scan, static security analysis, dependency audit, and CI. Triggers on: "run the checks", "quality gate", "set up lint", "set up CI", "Semgrep", "SonarQube", before merge. Do NOT use for: proving acceptance criteria (verify).
 ---
 
 # Quality Gate
@@ -32,7 +29,7 @@ Enforce coding rules with tools: detect, run, set up missing basics, report pass
 
 ### Phase 1: Detect
 
-Find the existing tool and command per category:
+Find the existing tool and command per category. The table gives examples; another stack → its own standard tool, checked in its current docs:
 
 | Category | Typical tools |
 |----------|---------------|
@@ -50,6 +47,8 @@ Find the existing tool and command per category:
 ### Phase 2: Fill gaps (ask first)
 
 Missing category → propose the smallest standard tool with config and CI step; ask once with a recommendation. Yes → add it. Otherwise → record the gap in `tracker.md`.
+
+CI missing or partial → one workflow that runs the `ops.md` commands on every change: install from the lockfile, lint, types, tests, build, dependency audit; read-only token by default, secrets from the CI store, a required check before merge. Follow **ci-cd-and-automation** when it is installed.
 
 ### Phase 3: Run
 

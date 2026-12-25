@@ -1,10 +1,7 @@
 ---
 name: deployment
 description: >
-  Load when preparing to deploy or checking production readiness. Manual invoke only — /deployment.
-  Triggers on: "ready to deploy", "deploy checklist", "pre-deploy",
-  "release this", "going to production", "merge to main".
-  Do NOT use for: planning what to build — use feature-design or architecture instead.
+  Release checklist and deploy readiness; manual only, the user runs /deployment. Triggers on: "ready to deploy", "deploy checklist", "release this", "going to production". Do NOT use for: scoring readiness (maturity-gate).
 disable-model-invocation: true
 ---
 

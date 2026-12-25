@@ -1,10 +1,7 @@
 ---
 name: api-design
 description: >
-  Load when designing, reviewing, or improving API endpoints, request/response contracts, or interfaces.
-  Triggers on: "design this API", "review this endpoint", "API contract", "request response shape",
-  "REST design", "versioning", "breaking change", "response format".
-  Do NOT use for: implementing an already-designed API — use backend instead.
+  API contracts: endpoints, request and response shapes, errors, versioning. Triggers on: "design this API", "review this endpoint", "API contract", "REST design", "breaking change", "response format". Do NOT use for: implementing a designed API (backend).
 ---
 
 # API Design

@@ -1,11 +1,7 @@
 ---
 name: git-workflow
 description: >
-  Load when working with version control mechanics — commits, branches, pull requests, merges, and history.
-  Triggers on: "commit this", "write a commit message", "PR description", "split into commits", "split into PRs",
-  "get this PR merge-ready", "fix the PR comments", "fix CI on the PR",
-  "merge conflict", "rebase", "branch strategy", "revert this", "cherry-pick", "squash", "git history".
-  Do NOT use for: reviewing the content of a diff — use code-review. Do NOT use for: release readiness — use /deployment.
+  Commits, branches, pull requests, merges, and history. Triggers on: "commit this", "PR description", "split into PRs", "merge conflict", "rebase", "fix the PR comments", "revert this", "cherry-pick". Do NOT use for: judging a diff's content (code-review).
 ---
 
 # Git Workflow

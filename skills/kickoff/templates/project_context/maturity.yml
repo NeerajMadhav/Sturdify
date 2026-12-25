@@ -135,10 +135,22 @@ checks:
       check: Live access probes pass on a running build (security-review) - logged-out requests to private pages and APIs refused, another user's ID refused, tables unreadable with the public client key, no secret keys in the frontend bundle
       status: unknown
       evidence: ""
+    - id: MVP-23
+      check: One backup restored into a separate database and the app started against it; date and steps recorded in ops.md (n/a if no stored data)
+      status: unknown
+      evidence: ""
+    - id: MVP-24
+      check: Rollback rehearsed once outside production - the previous version redeployed with the documented command, and the core path works after it
+      status: unknown
+      evidence: ""
+    - id: MVP-25
+      check: Privacy basics - personal data the product collects is listed in data.md, users can see what is collected, and one user's data can be exported and deleted on request (n/a if no personal data)
+      status: unknown
+      evidence: ""
 
   production:
     - id: PRD-1
-      check: Backup restore tested, with date and time-to-restore recorded
+      check: Restore from a production backup repeated on a schedule; time-to-restore and maximum data loss measured against targets in ops.md
       status: unknown
       evidence: ""
     - id: PRD-2
@@ -146,7 +158,7 @@ checks:
       status: unknown
       evidence: ""
     - id: PRD-3
-      check: Rollback path for app and migrations tested
+      check: Rollback of app and migrations tested together on staging with production-like data
       status: unknown
       evidence: ""
     - id: PRD-4

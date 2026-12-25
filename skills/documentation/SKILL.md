@@ -1,10 +1,7 @@
 ---
 name: documentation
 description: >
-  Load when updating README, API docs, ADRs, changelogs, or inline docs after features or decisions.
-  Triggers on: "update the docs", "document this", "write README", "API documentation", "changelog",
-  "document the API", "add ADR", "docs are out of date", "document what we shipped".
-  Do NOT use for: product spec before build — use feature-design. Do NOT use for: postmortem learnings — use compound.
+  README, API docs, ADRs, changelogs kept true to the code. Triggers on: "update the docs", "document this", "write README", "changelog", "add ADR", "docs are out of date". Do NOT use for: specs before building (feature-design) or postmortem lessons (compound).
 ---
 
 # Documentation

@@ -1,11 +1,7 @@
 ---
 name: db-schema
 description: >
-  Load when designing database schemas, writing migrations, or reviewing data models.
-  Triggers on: "database design", "schema change", "migration", "add a column", "data model",
-  "index this", "concurrent writes", "transactions", "foreign key", "normalize this".
-  Do NOT use for: general backend logic that doesn't involve schema — use backend instead.
-paths: "**/migrations/**, **/migrate/**, **/prisma/**, **/schema.{rb,sql}, **/db/schema.*"
+  Database schemas, migrations, indexes, constraints, transactions. Triggers on: "database design", "migration", "add a column", "data model", "index this", "foreign key", "concurrent writes". Do NOT use for: server logic without schema changes (backend).
 ---
 
 # Database Schema

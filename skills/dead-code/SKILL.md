@@ -1,11 +1,7 @@
 ---
 name: dead-code
 description: >
-  Load when finding, safely removing, or preventing dead code: unused files, exports, functions, dependencies,
-  unreachable branches, commented-out code, stale feature flags, unused config or endpoints.
-  Triggers on: "dead code", "unused code", "unused exports", "unused dependencies", "clean up unused", "knip",
-  "vulture", "remove old code", "is this still used", "bloated repo", adopt or tech-debt found unused code.
-  Do NOT use for: restructuring live code — use refactor; repo-wide prioritization of all debt — use tech-debt.
+  Find, remove, and prevent unused files, exports, dependencies, and stale flags. Triggers on: "dead code", "unused exports", "unused dependencies", "knip", "is this still used", "remove old code". Do NOT use for: restructuring live code (refactor) or ranking all debt (tech-debt).
 ---
 
 # Dead Code

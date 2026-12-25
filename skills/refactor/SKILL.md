@@ -1,10 +1,7 @@
 ---
 name: refactor
 description: >
-  Load when the user wants to improve code structure without changing behavior.
-  Triggers on: "refactor this", "clean this up", "too much duplication", "this is messy",
-  "consolidate this", "improve the structure", "make this cleaner".
-  Do NOT use for: fixing bugs — use debug. Do NOT use for adding features — use feature-design.
+  Restructure one file or module without changing behavior. Triggers on: "refactor this", "clean this up", "too much duplication", "consolidate this", "improve the structure". Do NOT use for: bugs (debug), new behavior (feature-design), or repo-wide debt (tech-debt).
 ---
 
 # Refactor

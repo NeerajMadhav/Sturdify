@@ -1,10 +1,7 @@
 ---
 name: integration
 description: >
-  Load when connecting systems, services, or components — frontend to backend, API to API, or service to service.
-  Triggers on: "integrate this", "connect these", "API integration", "third-party service", "webhook",
-  "data sync", "contract mismatch", "frontend not getting right data", "services not talking".
-  Do NOT use for: designing a single standalone API — use api-design instead.
+  Connect systems: frontend to backend, service to service, third-party APIs, webhooks, data sync. Triggers on: "integrate this", "connect these", "webhook", "third-party service", "contract mismatch", "services not talking". Do NOT use for: one standalone API's design (api-design).
 ---
 
 # Integration
@@ -59,6 +56,12 @@ Common failures: field name/type mismatch, timezone/date serialization, paginati
 - [ ] Provider tested against the contract, not only mocks
 - [ ] Breaking-change detection if an OpenAPI/GraphQL schema is in the repo
 - [ ] Matrix rows → **testing-strategy**; proofs → **verify**
+
+### Webhooks and outbound messages (when used)
+
+- [ ] Incoming webhook: signature checked on the raw body, old timestamps refused, duplicates dropped by event ID, answered fast with the work done in a job
+- [ ] Email or SMS goes through one adapter from a job, with an idempotency key; staging can never reach real recipients
+- [ ] Sending domain has SPF, DKIM, and DMARC; bounces, complaints, and unsubscribes stop further sends
 
 ## Cross-Skill Routing
 

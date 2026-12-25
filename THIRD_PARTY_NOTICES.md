@@ -11,7 +11,6 @@ Offline fallbacks, versions pinned in `skills-lock.json`. Their original license
 | Skills | Source | License / copyright |
 |--------|--------|---------------------|
 | api-and-interface-design, ci-cd-and-automation, constraint-driven-development, frontend-ui-engineering, security-and-hardening, source-driven-development | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | MIT, Copyright (c) 2025 Addy Osmani |
-| find-skills | [vercel-labs/skills](https://github.com/vercel-labs/skills) | MIT, Copyright (c) 2026 Vercel, Inc. |
 | supabase, supabase-postgres-best-practices | [supabase/agent-skills](https://github.com/supabase/agent-skills) | MIT, Copyright (c) 2026 Supabase |
 | vercel-composition-patterns, vercel-react-best-practices | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | MIT (declared in each SKILL.md), Vercel |
 | frontend-design | [anthropics/skills](https://github.com/anthropics/skills) | Apache-2.0, full text in `.agents/skills/frontend-design/LICENSE.txt` |
@@ -47,6 +46,8 @@ Credit for these ideas goes only to the sources below. Sturdify rewrote them int
 | Back-of-envelope capacity estimate; cache stampede prevention | `system-design` skill by maddhruv ([AbsolutelySkilled](https://github.com/AbsolutelySkilled/AbsolutelySkilled)) | MIT (declared in its SKILL.md) | `architecture`, `performance` |
 | Agent harness practices: sandbox secrets, deferred tools, large-result offload, aggregates in code | [truefoundry/trueforge](https://github.com/truefoundry/trueforge) | MIT, TrueFoundry | `ai-features`, `architecture` (ideas only; runtime not bundled) |
 | Agent-to-UI trust rules: untrusted streamed output; consent before side effects | [ag-ui-protocol/ag-ui](https://github.com/ag-ui-protocol/ag-ui) | MIT, CopilotKit / AG-UI | `ai-features`, `frontend`, `security-review` (ideas only; protocol and SDKs not bundled) |
+| Agent ids, skill folders, and home markers | [vercel-labs/skills](https://github.com/vercel-labs/skills) agent table | MIT, Copyright (c) 2026 Vercel, Inc. | `skills/skill-scout/manifest.json` → `other_clients` |
+| Agent risk list ASI01–ASI10 | [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/) | OWASP GenAI Security Project; risk names referenced, checks written by Sturdify | `security-review`, `ai-features` |
 | Proof-gated performance: private trial, noise-clear speedup, time with memory, undo | [EL4CTEO/fast-anything](https://github.com/EL4CTEO/fast-anything) | Apache-2.0 or MIT | `performance` (ideas only); CLI/skill ask-first via `skill-scout` |
 
 ## Public standards and tool docs (referenced, not copied)

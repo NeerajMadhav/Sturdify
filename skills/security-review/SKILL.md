@@ -1,10 +1,7 @@
 ---
 name: security-review
 description: >
-  Load when reviewing code or systems for security vulnerabilities, auth issues, or data risks.
-  Triggers on: "security review", "is this secure", "check for vulnerabilities", "auth review",
-  "check permissions", "any security issues", or when touching auth, secrets, user data, file uploads.
-  Do NOT use for: general code review without security concerns — use code-review instead.
+  Vulnerabilities, authentication, authorization, tenant isolation, secrets, data exposure. Triggers on: "security review", "is this secure", "check permissions", "auth review", any change to login, uploads, payments, or user data. Do NOT use for: general review (code-review).
 ---
 
 # Security Review
@@ -68,6 +65,17 @@ Apply a section only when that surface exists. Cookie and CSRF checks need cooki
 - [ ] PII minimized; encrypted at rest/transit where required
 - [ ] No secrets in repo, logs, or client bundles
 - [ ] Safe error messages (no stack traces to users)
+
+### Agents (the product runs an AI agent with tools, memory, or other agents)
+OWASP Top 10 for Agentic Applications (2026). Skip a line whose part does not exist, and say so.
+- [ ] ASI01 goal hijack: retrieved text, files, and web pages cannot change the agent's instructions or approve an action
+- [ ] ASI02 tool misuse and ASI03 identity: fewest tools; arguments validated; every call authorized as the end user with short-lived, narrow credentials
+- [ ] ASI04 supply chain: models, MCP servers, skills, and plugins pinned to a reviewed version
+- [ ] ASI05 code execution: generated code runs in a sandbox with no secrets and no open network
+- [ ] ASI06 memory poisoning: what may be stored is validated, scoped per user or tenant, and can be inspected and erased
+- [ ] ASI07 agent-to-agent messages authenticated; ASI08 failures contained: step, time, and spend limits stop a runaway loop
+- [ ] ASI09 trust: the approval screen shows the exact action and target, not the agent's summary of it
+- [ ] ASI10 rogue agent: actions logged per agent, an owner named, and a tested off switch
 
 ### Dependencies & Config
 - [ ] Known dependency CVEs (when tooling available)

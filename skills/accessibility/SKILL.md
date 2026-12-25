@@ -1,11 +1,7 @@
 ---
 name: accessibility
 description: >
-  Load when building or reviewing UI for WCAG-aligned accessibility — keyboard, screen readers, contrast, ARIA.
-  Triggers on: "accessibility", "a11y", "WCAG", "screen reader", "keyboard navigation", "ARIA",
-  "accessible form", "color contrast", "focus management", "accessible component".
-  Do NOT use for: general UI styling without a11y focus — use frontend instead.
-paths: "**/*.{tsx,jsx,vue,svelte,html}"
+  Accessible UI: WCAG, keyboard, screen readers, contrast, focus, ARIA. Triggers on: "accessibility", "a11y", "WCAG", "screen reader", "keyboard navigation", "color contrast", "focus management". Do NOT use for: general styling (frontend).
 ---
 
 # Accessibility

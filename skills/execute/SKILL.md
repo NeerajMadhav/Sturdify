@@ -1,10 +1,7 @@
 ---
 name: execute
 description: >
-  Load when implementing a multi-unit plan sequentially — working through docs/plans/ tasks U1, U2, U3
-  with progress tracking. Triggers on: "execute the plan", "implement the plan", "work through the plan",
-  "start building from the plan", "run unit 1", "continue the plan".
-  Do NOT use for: writing the plan — use plan. Do NOT use for: single trivial file change — use backend or frontend.
+  Build an existing plan unit by unit, proving each before the next. Triggers on: "execute the plan", "implement the plan", "work through the plan", "run unit 1", "continue the plan". Do NOT use for: writing the plan (plan) or a one-file change (backend, frontend).
 ---
 
 # Execute
@@ -46,6 +43,8 @@ The parent coordinates, keeps plan and tracker current, and talks to the user. R
 | After all units | [Phase 4](#phase-4-complete): **quality-gate**, then `reviewer` | Gate PASS; `approve`, or `approve with minor fixes` once applied |
 
 - Steps 3–6 may run in parallel once step 2 passes.
+- Checkers must not change files. Compare `git status --porcelain` before and after each one; a difference → show it, undo only the checker's change, and treat the result as INCONCLUSIVE.
+- A subagent's report is a claim. Check its decisive line (file, command output) before you build on it; wrong → correct it in the plan and say so.
 - INCONCLUSIVE from any step (e.g. sandbox blocked a command) → the parent runs that check inline. Never counts as a pass.
 - Independent units (no shared files, no dependency) may run as parallel `implementer`s. Dependent units run in order.
 

@@ -38,7 +38,7 @@ Feature specs go to `docs/features/`, implementation plans to `docs/plans/`, les
 | 8 | Ship | Run `/deployment` |
 | 9 | Learn | "Remember this" (one lesson → `learn`) or "Write up how we solved this" (full write-up → `compound`) |
 
-The agent checks each stage's exit conditions (GLOBAL.md "Project Stage Machine") before moving on. A part this project does not have is `n/a — <reason>`, and that counts as met for the exit check. Readiness levels, lowest to highest: prototype → demo → client-mvp (real users; the usual target) → production. In Codex or other tools without slash commands, name the skill in plain words ("use the deployment skill").
+The agent checks each stage's exit conditions (GLOBAL.md "Project Stage Machine") before moving on. A part this project does not have is `n/a — <reason>`, and that counts as met for the exit check. Readiness levels, lowest to highest: prototype → demo → client-mvp (real users; the usual target) → production. In an agent without slash commands, name the skill in plain words ("use the deployment skill").
 
 ## Rules that protect you
 

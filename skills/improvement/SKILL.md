@@ -1,11 +1,7 @@
 ---
 name: improvement
 description: >
-  Load when the user wants to make something that already works better — quality, UX, DX, or structure.
-  Triggers on: "improve this", "make this better", "any suggestions", "how can we do this better",
-  "polish this", "this feels off", "general improvements", "UX could be better", "DX could be better".
-  Do NOT use for: broken behavior — use debug. Do NOT use for new features — use feature-design.
-  Do NOT use for: repo-wide tech debt inventory — use tech-debt. Do NOT use for: single-module cleanup — use refactor.
+  Make something that works better: quality, UX, DX. Triggers on: "improve this", "make this better", "polish this", "this feels off", "any suggestions". Do NOT use for: broken behavior (debug), new features (feature-design), or cleanup of one module (refactor).
 ---
 
 # Improvement

@@ -1,11 +1,7 @@
 ---
 name: kickoff
 description: >
-  Load when starting a new project from client requirements, a problem statement, or an idea — before any code.
-  Triggers on: "start a new project", "new project", "kickoff", "here are the client requirements",
-  "build a product for", "we got a problem statement", "set up the project context", "greenfield project".
-  Do NOT use for: a repo that already has meaningful code — use adopt instead.
-  Do NOT use for: one new feature in an existing kit project — use feature-design instead.
+  Start a new project from client requirements, a problem statement, or an idea. Triggers on: "start a new project", "kick off a new project", "here are the client requirements", "build a product for", "greenfield project". Do NOT use for: a repo with real code (adopt) or one feature (feature-design).
 ---
 
 # Kickoff

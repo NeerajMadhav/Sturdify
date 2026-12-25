@@ -1,10 +1,7 @@
 ---
 name: debug
 description: >
-  Load when the user has a bug, error, broken behavior, failing test, or unexpected output.
-  Triggers on: error messages, stack traces, "why is this", "this is broken", "not working",
-  "failing", "getting an error", "something went wrong", "fix this bug".
-  Do NOT use for: general code review without a specific error — use code-review instead.
+  Root cause and fix for a bug, error, failing test, or wrong output. Triggers on: error messages, stack traces, "not working", "this is broken", "failing", "why is this", "fix this bug". Do NOT use for: review without a specific failure (code-review).
 ---
 
 # Debug

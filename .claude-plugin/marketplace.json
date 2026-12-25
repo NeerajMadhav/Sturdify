@@ -1,0 +1,14 @@
+{
+  "name": "sturdify",
+  "description": "Sturdify: take AI-built prototypes to a reliable MVP.",
+  "owner": {
+    "name": "NeerajMadhav"
+  },
+  "plugins": [
+    {
+      "name": "sturdify",
+      "source": "./",
+      "description": "Skills, subagents, rules, and a git guard that take AI-built prototypes to a reliable MVP."
+    }
+  ]
+}

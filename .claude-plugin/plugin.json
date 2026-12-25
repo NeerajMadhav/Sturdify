@@ -1,0 +1,17 @@
+{
+  "name": "sturdify",
+  "version": "0.3.0",
+  "description": "Skills, subagents, rules, and a git guard that take AI-built prototypes to a reliable MVP.",
+  "author": {
+    "name": "NeerajMadhav"
+  },
+  "homepage": "https://github.com/NeerajMadhav/sturdify#readme",
+  "repository": "https://github.com/NeerajMadhav/sturdify",
+  "license": "MIT",
+  "keywords": [
+    "production-readiness",
+    "mvp",
+    "code-review",
+    "security"
+  ]
+}

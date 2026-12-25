@@ -1,11 +1,7 @@
 ---
 name: frontend
 description: >
-  Load when building, reviewing, or improving frontend code, UI components, or browser-side behavior.
-  Triggers on: "build this component", "UI review", "responsive design", "React component",
-  "layout issue", "state management", "frontend bug", "this looks wrong", "styling".
-  Do NOT use for: backend APIs or server-side logic — use backend instead.
-paths: "**/*.{tsx,jsx,vue,svelte,css,scss,less,html}"
+  UI components, pages, layout, styling, client state, browser behavior. Triggers on: "build this component", "React component", "responsive design", "layout issue", "styling", "frontend bug", "this looks wrong". Do NOT use for: server logic (backend).
 ---
 
 # Frontend
@@ -38,7 +34,7 @@ Target = text after the skill name + conversation context.
 1. Identify framework and styling approach.
 2. Read `project_context/ui.md` (UI stack and data layer, design system, states, accessibility target), repo-root `DESIGN.md` when it exists, and `preferences.md`. This work adds screens and `ui.md` is missing → copy `../kickoff/templates/project_context/ui.md`, then fit `maturity.yml` with **maturity-gate** Phase 1. Stack choice not recorded yet → write it to `ui.md` → **Stack & data layer**. Screens exist and `DESIGN.md` is missing → copy `../kickoff/templates/DESIGN.md`, fill it from this product's tokens, and link it from `ui.md` → Design system. Copy another company's design file only when the user named that look.
 3. Find similar components to mirror. Clarify: new build, fix, or review.
-4. Apply installed skills: **frontend-ui-engineering** (app screens); **frontend-design** (own visual direction: brand, landing, first-run screens, grounded in the product's subject); **web-design-guidelines** (reviews); **vercel-react-best-practices** (React/Next.js).
+4. Apply installed skills: **frontend-ui-engineering** (app screens); **frontend-design** (own visual direction: brand, landing, first-run screens, grounded in the product's subject); **web-design-guidelines** (reviews); **vercel-react-best-practices** (React/Next.js); **vercel-composition-patterns** (React component APIs with many props or variants).
 
 ### Phase 1b: Design contract (new screens)
 
@@ -77,6 +73,8 @@ Before building, write 5 lines in the plan unit or `ui.md`: screen's job, primar
 - [ ] Auth tokens in httpOnly cookies or the auth library's secure storage — never `localStorage`
 - [ ] No secrets or privileged keys in the bundle; only public env vars (`NEXT_PUBLIC_`, `VITE_`)
 - [ ] User content rendered escaped (no raw `dangerouslySetInnerHTML` / `v-html` without sanitizing)
+- [ ] Dates, numbers, and money formatted for the user's locale and time zone; more than one language required → text in message files, layouts survive longer text and right-to-left
+- [ ] Public pages (if any): own title and description, canonical URL, social preview, sitemap; staging and private pages `noindex`
 - [ ] When the screen shows agent chat: streamed text, tool results, and shared chat state treated as untrusted; approval controls fire only after the user approves
 
 ## a11y Quick Check

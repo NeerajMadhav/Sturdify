@@ -1,11 +1,7 @@
 ---
 name: learn
 description: >
-  Load to record what the agent learned about the user, team, client, or project so later work is better —
-  automatically, without the user asking, whenever a preference is stated or corrected, or a verified lesson emerges.
-  Triggers on: "remember this", "always do", "never do", "I prefer", "don't do that again", the user correcting the agent's output,
-  a fix that disproved an assumption, end of a stage, learnings.md over its size limit.
-  Do NOT use for: full write-ups of a solved bug — use compound for docs/solutions/.
+  Save a preference or verified lesson, without being asked. Triggers on: "remember this", "always do", "never do", "I prefer", "don't do that again", the user correcting output, a disproved assumption, end of a stage. Do NOT use for: full write-ups (compound).
 ---
 
 # Learn
@@ -36,7 +32,7 @@ Input: text after the skill name + context.
 |--------|------|---------|
 | User states or corrects how they want work done | `preferences.md` | Stack & tools / Code style / Process / Communication |
 | Verified fact about this project's behavior, stack quirk, or failed approach | `learnings.md` | the matching area heading |
-| Reusable across all projects (e.g. a general coding preference) | Record it in `preferences.md`, and suggest the user add it to their tool's user-level rules (Cursor User Rules, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`) |
+| Reusable across all projects (e.g. a general coding preference) | Record it in `preferences.md`, and suggest the user add it to their tool's user-level rules (the global rules file or setting of the agent they use) |
 
 ### Phase 2: Write
 
