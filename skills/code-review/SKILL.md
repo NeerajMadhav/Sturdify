@@ -41,7 +41,7 @@ Get the diff (`git diff`, PR via `gh`, or open files). Summarize intent in 2–3
 - [ ] Tests adequate — P0 validation scenarios covered per **testing-strategy** matrix
 - [ ] Production paths: timeouts, authZ per user, no dev-only config leaking to prod
 - [ ] No unnecessary scope creep
-- [ ] **Maintainability:** module header on new/changed files; public/non-obvious functions documented; names accurate and domain-clear
+- [ ] **Maintainability:** short file header paragraph on new/changed source files; needed why-comments and public/non-obvious docstrings present; names accurate and domain-clear
 - [ ] **Logging:** error paths log with context; matches repo logger/prefix pattern; no secrets in logs
 - [ ] **No file sprawl:** no unsolicited README, scripts, or helper modules — extend existing files unless plan/user requires new ones
 

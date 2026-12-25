@@ -4,7 +4,6 @@
     "auto_install_min_installs": 10000,
     "block_audit_levels": ["HIGH", "CRITICAL"],
     "install_flags": ["--copy", "-y"],
-    "agent_flags": { "default": ["cursor"], "claude": ["claude-code"] },
     "scanner": {
       "tool": "skillspector",
       "source": "https://github.com/NVIDIA/SkillSpector",
@@ -14,11 +13,76 @@
       "why": "Second security gate after the skills CLI audit. Static scans have many false positives on documentation skills, so only a CRITICAL finding blocks; any other non-SAFE or incomplete result goes to the user. --no-llm keeps file contents local; dependency names still go to OSV.dev"
     }
   },
+  "shared": {
+    "skills": ".agents/skills",
+    "rules": "AGENTS.md",
+    "skills_cli": "cursor",
+    "default_clients": ["cursor"],
+    "why": "The Agent Skills contract every client reads. skills_cli is the -a value that writes the shared folder; default_clients is used only when no client is detected"
+  },
+  "clients": [
+    {
+      "id": "cursor", "name": "Cursor", "skills_cli": "cursor",
+      "detect": { "project": [".cursor", ".cursorrules"], "home": [".cursor"], "cli": ["cursor-agent", "cursor"] },
+      "skill_dirs": { "project": [], "global": [] },
+      "rules": { "project": [], "global": [{ "path": ".cursor/rules/sturdify.mdc", "format": "cursor-rule" }] },
+      "subagents": { "format": "cursor", "dir": ".cursor/agents" }, "hooks": "cursor"
+    },
+    {
+      "id": "claude", "name": "Claude Code", "skills_cli": "claude-code",
+      "detect": { "project": [".claude", "CLAUDE.md"], "home": [".claude"], "cli": ["claude"] },
+      "skill_dirs": { "project": [".claude/skills"], "global": [".claude/skills"] },
+      "rules": { "project": [{ "path": "CLAUDE.md", "format": "import" }], "global": [{ "path": ".claude/CLAUDE.md" }] },
+      "subagents": { "format": "claude", "dir": ".claude/agents" }
+    },
+    {
+      "id": "codex", "name": "Codex", "skills_cli": "codex",
+      "detect": { "project": [".codex"], "home": ["${CODEX_HOME:-.codex}"], "cli": ["codex"] },
+      "skill_dirs": { "project": [], "global": [] },
+      "rules": { "project": [], "global": [{ "path": "${CODEX_HOME:-.codex}/AGENTS.md" }] }
+    },
+    {
+      "id": "copilot", "name": "GitHub Copilot", "skills_cli": "github-copilot",
+      "detect": { "project": [".github/copilot-instructions.md", ".github/skills", ".github/instructions"], "home": ["${COPILOT_HOME:-.copilot}"], "cli": ["copilot"] },
+      "skill_dirs": { "project": [], "global": [] },
+      "rules": { "project": [], "global": [{ "path": "${COPILOT_HOME:-.copilot}/copilot-instructions.md" }] }
+    },
+    {
+      "id": "windsurf", "name": "Windsurf", "skills_cli": "windsurf",
+      "detect": { "project": [".windsurf", ".windsurfrules", ".devin"], "home": [".codeium/windsurf"], "cli": ["windsurf"] },
+      "skill_dirs": { "project": [], "global": [] },
+      "rules": { "project": [], "global": [{ "path": ".codeium/windsurf/memories/global_rules.md", "max_chars": 6000 }] }
+    },
+    {
+      "id": "kiro", "name": "Kiro", "skills_cli": "kiro-cli",
+      "detect": { "project": [".kiro"], "home": ["${KIRO_HOME:-.kiro}"], "cli": ["kiro", "kiro-cli"] },
+      "skill_dirs": { "project": [".kiro/skills"], "global": ["${KIRO_HOME:-.kiro}/skills"] },
+      "rules": { "project": [], "global": [{ "path": "${KIRO_HOME:-.kiro}/steering/AGENTS.md" }] }
+    },
+    {
+      "id": "antigravity", "name": "Antigravity", "skills_cli": "antigravity",
+      "detect": { "project": [".agent"], "home": [".gemini/antigravity", ".gemini/antigravity-cli", ".gemini/config"], "cli": ["agy", "antigravity"] },
+      "skill_dirs": { "project": [], "global": [".gemini/config/skills"] },
+      "rules": { "project": [], "global": [{ "path": ".gemini/GEMINI.md" }] }
+    },
+    {
+      "id": "opencode", "name": "OpenCode", "skills_cli": "opencode",
+      "detect": { "project": [".opencode", "opencode.json", "opencode.jsonc"], "home": ["${OPENCODE_CONFIG_DIR:-.config/opencode}"], "cli": ["opencode"] },
+      "skill_dirs": { "project": [], "global": [] },
+      "rules": { "project": [], "global": [{ "path": "${OPENCODE_CONFIG_DIR:-.config/opencode}/AGENTS.md" }] }
+    }
+  ],
+  "screens": {
+    "deps": ["react", "next", "vue", "svelte", "nuxt", "astro", "angular", "@angular/core", "solid-js", "preact", "react-native", "expo"],
+    "extensions": [".tsx", ".jsx", ".vue", ".svelte", ".astro", ".html", ".dart"],
+    "skip_dirs": ["node_modules", "dist", "build", "out", "target", "coverage", "vendor", "venv", "__pycache__"],
+    "why": "Signals that a project has screens; core entries with needs:screens are skipped without them. Hidden folders are always skipped"
+  },
   "core": [
     { "source": "vercel-labs/skills", "skill": "find-skills", "why": "Search and install skills from skills.sh" },
-    { "source": "addyosmani/agent-skills", "skill": "frontend-ui-engineering", "why": "Production UI that does not look AI-generated" },
-    { "source": "anthropics/skills", "skill": "frontend-design", "why": "Deliberate visual direction grounded in the product's subject" },
-    { "source": "vercel-labs/agent-skills", "skill": "web-design-guidelines", "why": "Review UI against interface guidelines", "bundle": false },
+    { "source": "addyosmani/agent-skills", "skill": "frontend-ui-engineering", "needs": "screens", "why": "Production UI that does not look AI-generated" },
+    { "source": "anthropics/skills", "skill": "frontend-design", "needs": "screens", "why": "Deliberate visual direction grounded in the product's subject" },
+    { "source": "vercel-labs/agent-skills", "skill": "web-design-guidelines", "needs": "screens", "why": "Review UI against interface guidelines", "bundle": false },
     { "source": "addyosmani/agent-skills", "skill": "api-and-interface-design", "why": "Contract-first APIs, one error format, idempotency" },
     { "source": "addyosmani/agent-skills", "skill": "security-and-hardening", "why": "Input handling, auth, OWASP Top 10" },
     { "source": "addyosmani/agent-skills", "skill": "constraint-driven-development", "why": "Written quality bar; blocks silenced checks and skipped tests" },
@@ -27,7 +91,8 @@
   ],
   "ask_first": [
     { "when": "Codebase is large or unfamiliar (~50k+ lines, monorepo, several services)", "source": "graphify-labs/graphify", "skill": "graphify", "requires": "Python 3.11+ and uv; then `uv tool install graphifyy`", "why": "Local AST knowledge graph for call paths and dependencies; docs/media pass uses the model, so confirm data handling" },
-    { "when": "The user asks for a map, diagram, or picture of the system, or adopt of an unfamiliar codebase with several components", "source": "tt-a1i/archify", "skill": "archify", "requires": "Node.js 18+", "why": "Interactive HTML map of components, one request path, and external services. Install archify only, not archify-pr. Make a page or a PR diagram only when the user asks. Gitignore .archify/. A passing diagram is not proof the system works." }
+    { "when": "The user asks for a map, diagram, or picture of the system, or adopt of an unfamiliar codebase with several components", "source": "tt-a1i/archify", "skill": "archify", "requires": "Node.js 18+", "why": "Interactive HTML map of components, one request path, and external services. Install archify only, not archify-pr. Make a page or a PR diagram only when the user asks. Gitignore .archify/. A passing diagram is not proof the system works." },
+    { "when": "A command or path is measured as slow, or the user asks to profile, prove a speedup, or apply a performance patch only with evidence", "source": "el4cteo/fast-anything", "skill": "fast-anything", "requires": "Node.js 24.14+ and git; then `npm i -g @el4cteo/fast-anything` and `fast-anything doctor`. Use trusted projects and disposable data — workloads run with your permissions", "why": "Profiles a real command, tries fixes in a private copy, and applies only when checks pass, output matches, and the speedup clears measurement noise. Kit performance rules still own the workflow. Do not commit `.fast/` unless the team wants it" }
   ],
   "conditional": [
     { "signals": ["react", "next"], "source": "vercel-labs/agent-skills", "skill": "vercel-react-best-practices", "why": "React and Next.js performance rules" },

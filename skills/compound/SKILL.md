@@ -86,7 +86,7 @@ created: YYYY-MM-DD
 | **debug** | Root cause not confirmed |
 | `/incident-response` | Incident timeline feeds the doc |
 | **testing-strategy** | Prevention is a missing test |
-| **documentation** | User-facing doc update — not inline module headers (those are **backend** / GLOBAL) |
+| **documentation** | User-facing doc update — not inline file headers (those are GLOBAL **Code**) |
 | **tech-debt** | Pattern appears in 3+ places |
 
 ## Anti-Patterns

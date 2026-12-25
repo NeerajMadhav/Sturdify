@@ -1,5 +1,6 @@
 # Windows wrapper for the cross-platform installer (bin/install.mjs). Requires Node.js 18+.
-# Usage: powershell -File scripts\install.ps1 (-Target C:\path\to\project | -Global) [-Tools cursor,claude,codex] [-SkipExternal]
+# Usage: powershell -File scripts\install.ps1 (-Target C:\path\to\project | -Global) [-Tools <client ids>] [-SkipExternal]
+# Client ids come from skills\skill-scout\manifest.json -> clients; omit -Tools to auto-detect.
 
 param(
     [string]$Target,

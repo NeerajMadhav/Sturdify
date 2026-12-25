@@ -1,14 +1,18 @@
 #!/usr/bin/env node
-// Installs Sturdify for Cursor, Codex, and (when detected or requested) Claude Code: into one project, or once per machine (--global).
-// Usage: node bin/install.mjs --target <project> | --global  [--tools cursor,claude,codex] [--skip-external]
+// Installs Sturdify for Agent-Skills clients: into one project, or once per machine (--global).
+// Which clients exist, how each is detected, and where its skills, rules, and subagents go all come from
+// skills/skill-scout/manifest.json -> shared + clients; add a client there, not here.
+// Usage: node bin/install.mjs --target <project> | --global  [--tools <client ids, comma-separated; omit to auto-detect>] [--skip-external]
 
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { delimiter, dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const MANIFEST = JSON.parse(readFileSync(join(KIT, "skills", "skill-scout", "manifest.json"), "utf8"));
+const CLIENTS = new Map(MANIFEST.clients.map((c) => [c.id, c]));
 const CONTEXT_TEMPLATES = join(KIT, "skills", "kickoff", "templates", "project_context");
 // Only the project knows whether it has screens, a server, stored data, or model training: kickoff/adopt create these after reading it.
 const PROJECT_SHAPED = new Set(["ui.md", "backend.md", "data.md", "ml.md"]);
@@ -20,6 +24,9 @@ const START_RE = /<!-- (?:sturdify|delivery-kit):start[^>]*-->/;
 const END_RE = /<!-- (?:sturdify|delivery-kit):end -->/;
 const CLAUDE_MODELS = new Set(["inherit", "sonnet", "opus", "haiku", "fable"]);
 const MODEL_MAP_CLAUDE = { "composer-2.5": "haiku" };
+const TOOL_HELP = [...CLIENTS.keys()].join(", ");
+// Home-scoped manifest paths may start with ${ENV:-default} (e.g. CODEX_HOME) so relocated config folders are honoured.
+const ENV_PATH = /^\$\{(\w+):-([^}]*)\}/;
 
 /** Parses --key value / --key=value / -Key value / --flag arguments (case-insensitive keys; -SkipExternal = --skip-external). */
 function parseArgs(argv) {
@@ -123,15 +130,17 @@ function detectSignals(target) {
   return signals;
 }
 
-/** True when this project has screens: a UI context file, a UI framework dependency, or a UI source file. */
+/** True when this project has screens: a UI context file, a UI framework dependency, or a UI source file (signals from manifest.screens). */
 function hasScreens(target, signals) {
   if (existsSync(join(target, "project_context", "ui.md"))) return true;
-  const uiDeps = ["react", "next", "vue", "svelte", "nuxt", "astro", "angular", "@angular/core", "solid-js", "preact"];
-  if (signals && uiDeps.some((dep) => [...signals].some((t) => matches(t, dep)))) return true;
-  const uiExt = new Set([".tsx", ".jsx", ".vue", ".svelte", ".html"]);
+  const { deps, extensions, skip_dirs: skipDirs } = MANIFEST.screens;
+  if (signals && deps.some((dep) => [...signals].some((t) => matches(t, dep)))) return true;
+  const uiExt = new Set(extensions);
+  const skip = new Set(skipDirs);
   const walk = (dir) => {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
-      if (e.name === "node_modules" || e.name === ".git" || e.name === "dist") continue;
+      // Hidden folders hold tool config and installed skills (.agents, .claude, .git, .next), never the product's screens.
+      if (e.isDirectory() && (e.name.startsWith(".") || skip.has(e.name))) continue;
       const p = join(dir, e.name);
       if (e.isDirectory()) { if (walk(p)) return true; }
       else if (uiExt.has(e.name.slice(e.name.lastIndexOf(".")))) return true;
@@ -148,11 +157,75 @@ function matches(token, signal) {
   return /^[-\d]/.test(token.slice(signal.length));
 }
 
+/** Resolves a manifest path: project paths join the project; home paths join the home folder unless their ${ENV:-default} prefix is set to an absolute folder. */
+function clientPath(base, p, global) {
+  const m = global ? ENV_PATH.exec(p) : null;
+  if (!m) return join(base, p);
+  const env = process.env[m[1]];
+  return join(env && isAbsolute(env) ? env : join(base, m[2]), p.slice(m[0].length));
+}
+
+/** True if a command is on PATH. Looks at the folders instead of running it: no spawn cost, no prompts, no side effects. */
+function onPath(cmd) {
+  const exts = process.platform === "win32" ? (process.env.PATHEXT ?? ".COM;.EXE;.BAT;.CMD").split(";").filter(Boolean) : [""];
+  return (process.env.PATH ?? "").split(delimiter).some((dir) => dir && exts.some((ext) => existsSync(join(dir, cmd + ext))));
+}
+
+/** Clients in use: a project marker (project install), a home-folder marker, or the client's CLI on PATH. Returns { tools, fallback }. */
+function detectClients(target, global) {
+  const home = homedir();
+  const found = MANIFEST.clients.filter(({ detect }) =>
+    (!global && detect.project.some((p) => existsSync(join(target, p))))
+    || detect.home.some((p) => existsSync(clientPath(home, p, true)))
+    || detect.cli.some(onPath)).map((c) => c.id);
+  return found.length ? { tools: new Set(found), fallback: false } : { tools: new Set(MANIFEST.shared.default_clients), fallback: true };
+}
+
+/** Skill folders to fill: the shared folder every client reads, plus folders only some clients read (manifest skill_dirs). */
+function skillDirsFor(target, tools, global) {
+  const scope = global ? "global" : "project";
+  const extra = [...tools].flatMap((t) => CLIENTS.get(t).skill_dirs[scope].map((p) => clientPath(target, p, global)));
+  return [...new Set([join(target, MANIFEST.shared.skills), ...extra])];
+}
+
+/** skills CLI `-a` values: the shared-folder agent plus each selected client's own. */
+function skillsCliAgents(tools) {
+  return [...new Set([MANIFEST.shared.skills_cli, ...[...tools].map((t) => CLIENTS.get(t).skills_cli)])];
+}
+
+/** Writes one manifest rule: `block` = managed rules block, `import` = one-line @AGENTS.md import, `cursor-rule` = Cursor .mdc file. */
+function writeRule(file, rule, block) {
+  const format = rule.format ?? "block";
+  switch (format) {
+    case "block": {
+      const managedChars = `${MARK_START}\n${block.trim()}\n${MARK_END}`.length;
+      if (rule.max_chars && managedChars > rule.max_chars) {
+        console.warn(`! ${file}: rules block is ${managedChars} chars, over this client's ${rule.max_chars} limit - not written`);
+        return;
+      }
+      console.log(`  ${file} ${upsertBlock(file, block)}`);
+      const size = readFileSync(file, "utf8").length;
+      if (rule.max_chars && size > rule.max_chars) console.warn(`! ${file} is ${size} chars; the client reads only ${rule.max_chars}. Shorten your own text in it.`);
+      return;
+    }
+    case "import":
+      console.log(`  ${file} ${upsertBlock(file, `@${MANIFEST.shared.rules}`)}`);
+      return;
+    case "cursor-rule":
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, `---\ndescription: Sturdify always-on rules\nalwaysApply: true\n---\n\n${block.trim()}\n`);
+      console.log(`  rules -> ${file} (if Cursor does not show it under Customize -> Rules, paste templates/AGENTS.block.md into a User Rule)`);
+      return;
+    default:
+      throw new Error(`manifest.json: unknown rule format '${format}' for ${file}`);
+  }
+}
+
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const global = args.global === true;
   if (global === (typeof args.target === "string")) {
-    console.error("Usage: node bin/install.mjs --target <project folder> | --global  [--tools cursor,claude,codex] [--skip-external]");
+    console.error(`Usage: node bin/install.mjs --target <project folder> | --global  [--tools ${TOOL_HELP}] [--skip-external]`);
     process.exit(1);
   }
   const target = global ? homedir() : resolve(args.target);
@@ -163,49 +236,60 @@ function main() {
   if (major < 18) throw new Error(`Node.js 18+ required, found ${process.versions.node}`);
   if (!run("git", ["--version"]).ok) console.warn("! git not found - install it; the kit's git-workflow and review steps need it.");
 
-  const claudeDetected = existsSync(join(target, ".claude")) || existsSync(join(target, "CLAUDE.md")) || run("claude", ["--version"]).ok;
-  const tools = new Set(typeof args.tools === "string" ? args.tools.split(/[,\s]+/).filter(Boolean).map((t) => t.toLowerCase()) : ["cursor", "codex", ...(claudeDetected ? ["claude"] : [])]);
-  const unknown = [...tools].filter((t) => !["cursor", "claude", "codex"].includes(t));
-  if (unknown.length || !tools.size) throw new Error(`Unknown --tools value: ${unknown.join(", ") || "(empty)"}. Use any of: cursor, claude, codex.`);
-  const claude = tools.has("claude");
-  console.log(`Installing ${global ? `for this user (${target})` : "into the project"} for: ${[...tools].join(", ")}`);
+  const { tools, fallback } = typeof args.tools === "string"
+    ? { tools: new Set(args.tools.split(/[,\s]+/).filter(Boolean).map((t) => t.toLowerCase())), fallback: false }
+    : detectClients(target, global);
+  const unknown = [...tools].filter((t) => !CLIENTS.has(t));
+  if (unknown.length || !tools.size) throw new Error(`Unknown --tools value: ${unknown.join(", ") || "(empty)"}. Use any of: ${TOOL_HELP}.`);
+  console.log(`Installing ${global ? `for this user (${target})` : "into the project"} for: ${[...tools].join(", ")}${fallback ? " (no client detected - default; pass --tools to choose)" : ""}`);
 
   if (!global && existsSync(join(target, ".cursor", "skills", "GLOBAL.md"))) {
     console.warn("! Found an older kit install in .cursor/skills. Skills now live in .agents/skills; delete the kit folders in .cursor/skills to avoid duplicate skills.");
   }
 
-  const skillDirs = [join(target, ".agents", "skills"), ...(claude ? [join(target, ".claude", "skills")] : [])];
+  const skillDirs = skillDirsFor(target, tools, global);
   for (const dst of skillDirs) {
     copyDir(join(KIT, "skills"), dst);
     console.log(`  skills -> ${dst}`);
   }
 
   const agentFiles = readdirSync(join(KIT, "agents")).filter((f) => f.endsWith(".md"));
-  if (tools.has("cursor")) {
-    copyDir(join(KIT, "agents"), join(target, ".cursor", "agents"));
-    console.log(`  agents -> ${join(target, ".cursor", "agents")}`);
-    installCursorHooks(target, global);
-  }
-  if (claude) {
-    const dst = join(target, ".claude", "agents");
-    mkdirSync(dst, { recursive: true });
-    for (const f of agentFiles) writeFileSync(join(dst, f), toClaudeAgent(readFileSync(join(KIT, "agents", f), "utf8")));
-    console.log(`  agents -> ${dst} (Claude Code format)`);
+  for (const id of tools) {
+    const { subagents, hooks } = CLIENTS.get(id);
+    if (subagents) {
+      const dst = clientPath(target, subagents.dir, global);
+      switch (subagents.format) {
+        case "cursor":
+          copyDir(join(KIT, "agents"), dst);
+          console.log(`  agents -> ${dst}`);
+          break;
+        case "claude":
+          mkdirSync(dst, { recursive: true });
+          for (const f of agentFiles) writeFileSync(join(dst, f), toClaudeAgent(readFileSync(join(KIT, "agents", f), "utf8")));
+          console.log(`  agents -> ${dst} (Claude Code format)`);
+          break;
+        default:
+          throw new Error(`manifest.json: client '${id}' has unknown subagents format '${subagents.format}'`);
+      }
+    }
+    if (hooks === "cursor") installCursorHooks(target, global);
+    else if (hooks) throw new Error(`manifest.json: client '${id}' has unknown hooks value '${hooks}'`);
   }
 
   const block = readFileSync(join(KIT, "templates", "AGENTS.block.md"), "utf8");
-  if (global) {
-    installGlobalRules(target, tools, block);
-  } else {
+  if (!global) {
     installProjectContext(target);
-    console.log(`  AGENTS.md ${upsertBlock(join(target, "AGENTS.md"), block)}`);
-    if (claude) console.log(`  CLAUDE.md ${upsertBlock(join(target, "CLAUDE.md"), "@AGENTS.md")}`);
+    console.log(`  ${MANIFEST.shared.rules} ${upsertBlock(join(target, MANIFEST.shared.rules), block)}`);
+  }
+  // Global installs have no shared rules file: each client reads its own user-level file.
+  for (const id of tools) {
+    for (const rule of CLIENTS.get(id).rules[global ? "global" : "project"]) writeRule(clientPath(target, rule.path, global), rule, block);
   }
 
   if (args["skip-external"]) {
     console.log("Skipped external skills (--skip-external). The skill-scout skill installs them later.");
   } else {
-    installExternal(target, claude, skillDirs, global);
+    installExternal(target, tools, skillDirs, global);
   }
 
   console.log(global
@@ -231,18 +315,6 @@ function installProjectContext(target) {
     console.log(`  created: project_context/${f}`);
   }
   console.log(`  ${[...PROJECT_SHAPED].join(", ")}: created by kickoff or adopt only if the project has that part`);
-}
-
-/** Writes the always-on rules where each tool reads user-level instructions: ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md, ~/.cursor/rules/sturdify.mdc. */
-function installGlobalRules(home, tools, block) {
-  if (tools.has("claude")) console.log(`  ~/.claude/CLAUDE.md ${upsertBlock(join(home, ".claude", "CLAUDE.md"), block)}`);
-  if (tools.has("codex")) console.log(`  ~/.codex/AGENTS.md ${upsertBlock(join(home, ".codex", "AGENTS.md"), block)}`);
-  if (tools.has("cursor")) {
-    const rule = join(home, ".cursor", "rules", "sturdify.mdc");
-    mkdirSync(dirname(rule), { recursive: true });
-    writeFileSync(rule, `---\ndescription: Sturdify always-on rules\nalwaysApply: true\n---\n\n${block.trim()}\n`);
-    console.log(`  rules -> ${rule} (if Cursor does not show it under Customize -> Rules, paste templates/AGENTS.block.md into a User Rule)`);
-  }
 }
 
 /** Copies the kit-owned git-guard hook script. Project: adds hooks.json only when absent (it is team-shared). Global: adds the guard entry to ~/.cursor/hooks.json, keeping existing hooks and a .bak copy. */
@@ -279,18 +351,17 @@ function installCursorHooks(target, global) {
 }
 
 /** Installs manifest core + stack-matched skills (every stack skill with --global, since one install serves all projects) via the skills CLI, enforcing the audit policy and the optional scanner gate; falls back to bundled copies. */
-function installExternal(target, claude, skillDirs, global) {
-  const manifest = JSON.parse(readFileSync(join(KIT, "skills", "skill-scout", "manifest.json"), "utf8"));
+function installExternal(target, tools, skillDirs, global) {
+  const manifest = MANIFEST;
   const scope = global ? ["-g"] : [];
   const signals = global ? null : detectSignals(target);
-  const uiSkills = new Set(["frontend-ui-engineering", "frontend-design", "web-design-guidelines"]);
   const screens = global || hasScreens(target, signals);
   const wanted = [
-    ...manifest.core.filter((c) => screens || !uiSkills.has(c.skill)),
+    ...manifest.core.filter((c) => screens || c.needs !== "screens"),
     ...manifest.conditional.filter((c) => !signals || c.signals.some((s) => [...signals].some((t) => matches(t, s.toLowerCase())))),
   ];
   if (!screens) console.log("  UI skills skipped: this project has no screens");
-  const agents = [...manifest.policy.agent_flags.default, ...(claude ? manifest.policy.agent_flags.claude : [])];
+  const agents = skillsCliAgents(tools);
   const blocked = manifest.policy.block_audit_levels.join("|");
   const npxOk = run("npx", ["--version"]).ok;
   if (!npxOk) console.warn("! npx not found - using bundled copies of external skills.");
@@ -300,13 +371,12 @@ function installExternal(target, claude, skillDirs, global) {
 
   // Upstream changes reach users only after a maintainer reviews the diff and moves the commit in the kit's skills-lock.json.
   const pins = new Map(Object.values(JSON.parse(readFileSync(join(KIT, "skills-lock.json"), "utf8")).skills).map((s) => [s.source, s.commit]));
-  const presentDirs = [...skillDirs];
-  if (!global) presentDirs.push(join(homedir(), ".agents", "skills"), join(homedir(), ".claude", "skills"));
+  // Only this install's own folders count: a project install is committed for the team, so a copy in one user's home does not cover it.
   const bySource = wanted.reduce((m, w) => m.set(w.source, [...(m.get(w.source) ?? []), w]), new Map());
   for (const [source, entries] of bySource) {
     const names = [];
     for (const entry of entries) {
-      if (presentDirs.some((dir) => existsSync(join(dir, entry.skill, "SKILL.md")))) console.log(`  external skill: ${entry.skill} already installed, skipped`);
+      if (skillDirs.some((dir) => existsSync(join(dir, entry.skill, "SKILL.md")))) console.log(`  external skill: ${entry.skill} already installed, skipped`);
       else names.push(entry.skill);
     }
     if (!names.length) continue;
@@ -321,17 +391,29 @@ function installExternal(target, claude, skillDirs, global) {
         console.warn(`! external skill: ${name} - removed, security audit flagged ${blocked}`);
         continue;
       }
-      const downloaded = res.ok && existsSync(join(target, ".agents", "skills", name));
+      // The skills CLI decides which agent folders it writes, so take the copy from whichever install folder has it.
+      const downloadedDir = res.ok ? skillDirs.map((d) => join(d, name)).find((p) => existsSync(join(p, "SKILL.md"))) : undefined;
+      const downloaded = Boolean(downloadedDir);
       const bundled = join(KIT, ".agents", "skills", name);
       if (!downloaded && !existsSync(bundled)) { console.warn(`! external skill: ${name} - download failed and no bundled copy; skill-scout will retry`); continue; }
-      const scan = scanOk ? scanSkill(scanner, downloaded ? join(target, ".agents", "skills", name) : bundled) : null;
+      const scan = scanOk ? scanSkill(scanner, downloaded ? downloadedDir : bundled) : null;
       if (scan && scanner.block_severity.includes(scan.maxSeverity)) {
         if (downloaded) run("npx", ["-y", "skills", "remove", name, ...scope, "-y"], target);
         console.warn(`! external skill: ${name} - ${downloaded ? "removed" : "not installed"}, ${scanner.tool} found ${scan.maxSeverity} (${scan.detail})`);
         continue;
       }
       if (scan && scan.verdict !== "SAFE") console.warn(`! external skill: ${name} - ${scanner.tool} ${scan.verdict} (${scan.detail}); review it before use, or remove with 'npx skills remove ${name}'`);
-      if (downloaded) { console.log(`  external skill: ${name} (${pin ? `pinned ${pin.slice(0, 7)}` : "latest"}${scan?.verdict === "SAFE" ? `, ${scanner.tool} SAFE` : ""})`); continue; }
+      if (downloaded) {
+        // Replace every other copy so client folders match the reviewed download, including files upstream deleted.
+        for (const dst of skillDirs) {
+          const out = join(dst, name);
+          if (out === downloadedDir) continue;
+          rmSync(out, { recursive: true, force: true });
+          copyDir(downloadedDir, out);
+        }
+        console.log(`  external skill: ${name} (${pin ? `pinned ${pin.slice(0, 7)}` : "latest"}${scan?.verdict === "SAFE" ? `, ${scanner.tool} SAFE` : ""})`);
+        continue;
+      }
       for (const dst of skillDirs) copyDir(bundled, join(dst, name));
       console.warn(`! external skill: ${name} - download failed, installed bundled copy (run 'npx skills add ${source} --skill ${name}' later to track updates)`);
     }

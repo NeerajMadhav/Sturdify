@@ -12,7 +12,7 @@ Not copied: `evanke-slicksheet` (personal, not general-purpose).
 
 | Skill | Change |
 |-------|--------|
-| `GLOBAL.md` | Kit rules, Done loop, stage machine, checkpoints, model routing; **Code** section adapted from DietrichGebert/ponytail (MIT) |
+| `GLOBAL.md` | Kit rules, Done loop, stage machine, checkpoints, model routing; **Code** section adapted from DietrichGebert/ponytail (MIT). File-header paragraph + why-comments-while-coding; mirrored in AGENTS.block, code-review, refactor, preferences template (2026-12-21) |
 | `feature-design` | Reads `project_context/` during grounding; links new specs in `requirements.md` |
 | `plan` | Reads `project_context/` constraints and `ops.md` commands; adds units to `tracker.md` |
 | `execute` | Resume interrupted units first; delegation pipeline (implementer → verifier → ui-reviewer / security-auditor → reviewer → quality-gate); bounded retries, debugger escalation, inline fallback, checkpoint after every step |
@@ -53,6 +53,9 @@ Not copied: `evanke-slicksheet` (personal, not general-purpose).
 | `skills/PLAYBOOK.md`, `GLOBAL.md`, `AGENTS.block.md`, agents | Original; the task playbook sits next to `GLOBAL.md` so installs carry it. GLOBAL, the always-on block, and each agent tell the agent to follow it. `GLOBAL.md` wins if the two differ (2026-12-14) |
 | `plan`, `execute`, Checkpoints, `tracker.md`, `explore`, `debug`, `adopt`, `feature-design`, `PLAYBOOK.md`, `guide`, `AGENTS.block.md`, planner/implementer/debugger | Ideas from [othmanadi/planning-with-files](https://github.com/othmanadi/planning-with-files) (Findings, Errors table, verify-before-complete) and Template M from [nidhinjs/prompt-master](https://github.com/nidhinjs/prompt-master) (task brief). Full skills not installed; no dual plan system, no claude-mem, Graphify kept over Understand-Anything. Consistency: always-on block, guide resume, and writing agents read/update Findings and Errors (2026-12-15) |
 | `ai-features`, `architecture`, `frontend`, `backend`, `security-review`, `architecture.md`, `maturity.yml` MVP-18, `GUIDE.md`, architect, ui-reviewer, README, SOURCES, THIRD_PARTY_NOTICES | Agent-tool and agent-UI rules rewritten from TrueForge and AG-UI; applied only when that part exists. Runtimes not bundled. Consistency: backend and frontend route to `ai-features`; architecture records the harness choice; MVP-18 names tool secrets and streamed output (2026-12-20) |
+| `performance`, `skill-scout` manifest ask-first, README, SOURCES, THIRD_PARTY_NOTICES | Proof-gated performance ideas from [EL4CTEO/fast-anything](https://github.com/EL4CTEO/fast-anything): private trial, checks + matching output + speedup clear of noise, time with memory, undo. CLI/skill ask-first only; not bundled (2026-12-21) |
+| `install.mjs`, `skill-scout` manifest `shared` + `clients` + `screens`, README, validate | Multi-client Agent Skills install (Cursor, Claude Code, Codex, Copilot, Windsurf, Kiro, Antigravity, OpenCode) driven by one manifest table; auto-detect from project/home markers and PATH lookup; user-level rule paths checked against each vendor's docs (Kiro steering, Windsurf global_rules.md, Copilot ~/.copilot, OpenCode ~/.config/opencode, Antigravity ~/.gemini/config/skills) (2026-12-21) |
+| `.github/workflows/validate.yml`, `SECURITY.md`, README badges | Original. CI runs `node bin/validate.mjs` on Linux and Windows. README badges are only the CI check, MIT, and Node 18+; no npm, download, or skills.sh badge, because the package is private and the repo is not listed on skills.sh (2026-12-21) |
 
 ## New in this kit
 
@@ -81,7 +84,7 @@ Not copied: `evanke-slicksheet` (personal, not general-purpose).
 | supabase-postgres-best-practices | supabase/agent-skills | When Postgres is detected |
 | supabase | supabase/agent-skills | When Supabase is detected |
 
-Ask-first (offered by skill-scout, not auto-installed): `graphify` (graphify-labs/graphify, 17.4K installs; Socket PASS, Snyk MEDIUM) — needs Python 3.11+ and uv; description claims every codebase question, so only worth it on large repos. `archify` (tt-a1i/archify, 204.5K installs on skills.sh, Apache-2.0) — interactive HTML map; offered when the user asks for a diagram or adopt finds an unfamiliar multi-component codebase; `archify-pr` is not installed; pages only when asked (2026-12-14).
+Ask-first (offered by skill-scout, not auto-installed): `graphify` (graphify-labs/graphify, 17.4K installs; Socket PASS, Snyk MEDIUM) — needs Python 3.11+ and uv; description claims every codebase question, so only worth it on large repos. `archify` (tt-a1i/archify, 204.5K installs on skills.sh, Apache-2.0) — interactive HTML map; offered when the user asks for a diagram or adopt finds an unfamiliar multi-component codebase; `archify-pr` is not installed; pages only when asked (2026-12-14). `fast-anything` (el4cteo/fast-anything on skills.sh, Apache-2.0 or MIT) — proof-gated profiling and private-copy trials; needs Node 24.14+; offered on measured slowness; install `fast-anything` only (not companion skills); gitignore `.fast/`; kit `performance` still owns the workflow; CLI not bundled (2026-12-21).
 
 Considered and not added: dead-code / knip skills on skills.sh (≤4K installs, unknown authors; covered by `dead-code`). Considered and not added (low installs, unknown authors; covered by kit skills instead): zod validation, twelve-factor, postgres-migrations, api-pagination skills on skills.sh.
 
@@ -102,3 +105,4 @@ Credit for each idea goes only to that source. Keep [THIRD_PARTY_NOTICES.md](THI
 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) — `constraint-driven-development` | MIT | Never lower the quality bar (in `quality-gate`) |
 | [truefoundry/trueforge](https://github.com/truefoundry/trueforge) | MIT | Sandbox secrets stay in the harness; deferred tool schemas; large tool results kept out of context; aggregates computed in code (in `ai-features`, `architecture`). Runtime not bundled |
 | [ag-ui-protocol/ag-ui](https://github.com/ag-ui-protocol/ag-ui) | MIT | Streamed agent output and tool payloads are untrusted; an action is approved only after the user approves it (in `ai-features`, `frontend`, `security-review`). Protocol and SDKs not bundled |
+| [EL4CTEO/fast-anything](https://github.com/EL4CTEO/fast-anything) | Apache-2.0 or MIT | Private-trial edits; a win needs checks, matching output, and a speedup clear of noise; report time with memory; keep undo (in `performance`). CLI and skill ask-first only |

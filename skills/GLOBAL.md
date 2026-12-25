@@ -1,6 +1,6 @@
 # Global Rules
 
-Apply to every skill and every agent task, in Cursor, Claude Code, Codex, or any tool that reads `SKILL.md`. Rules are numbered and literal: follow them as written. When a rule needs a judgment you cannot make, ask (rule 12) or report `BLOCKED`. Follow [PLAYBOOK.md](PLAYBOOK.md); this file wins on conflict.
+Apply to every skill and every agent task, in any client that reads `SKILL.md` (Cursor, Claude Code, Codex, Copilot, Windsurf, Kiro, Antigravity, OpenCode). Rules are numbered and literal: follow them as written. When a rule needs a judgment you cannot make, ask (rule 12) or report `BLOCKED`. Follow [PLAYBOOK.md](PLAYBOOK.md); this file wins on conflict.
 
 ## Core Rules
 
@@ -166,31 +166,13 @@ Write each fact in one place; link to it elsewhere. A wrong fact is corrected wh
 | Run, test, deploy, recover | `ops.md` | quality-gate, `/deployment`, incident-response |
 | In progress, done, next | `tracker.md` → Checkpoint; plan → Progress | plan, execute, any 3+ step task |
 
-Always read `preferences.md` and `learnings.md` before acting. Also read `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/`, `.claude/`, and the repo's tests, logger, CI, and schema files: detect the stack every run, never assume it. Code graph (Graphify): only for ~50k+ lines or monorepos, offered by **skill-scout**.
+Always read `preferences.md` and `learnings.md` before acting. Also read the repo's agent instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursor/rules/`, `.claude/`, `.github/copilot-instructions.md`, `.kiro/steering/`, `.windsurf/rules/`) and its tests, logger, CI, and schema files: detect the stack every run, never assume it. Code graph (Graphify): only for ~50k+ lines or monorepos, offered by **skill-scout**.
 
 `ui.md`, `backend.md`, `data.md`, `ml.md` exist only if the project has screens, a server or API, stored data, or trains a model. Missing → that part does not exist yet; the skill that first adds it copies the file from `kickoff/templates/project_context/` (next to this file).
 
 ## Subagents and models
 
-The main agent owns the plan, the tracker, the checkpoint, and the conversation; it delegates focused work. No subagent support → run the same steps inline, in the same order.
-
-| Subagent | Job | Writes files | Model |
-|----------|-----|--------------|-------|
-| `planner` | Plans with steps and substeps | No | inherit |
-| `architect` | Design review: boundaries, scale, operability | No | inherit (strongest) |
-| `implementer` | One plan unit | Yes | inherit |
-| `verifier` | Run proofs and checks | No | `composer-2.5` (fast) |
-| `reviewer` | Fresh-context diff review | No | inherit |
-| `security-auditor` | Auth, tenancy, secrets, input | No | inherit |
-| `data-reviewer` | Migrations, queries, tenant isolation | No | inherit |
-| `ui-reviewer` | Rendered UI and accessibility | No (uses the browser) | inherit |
-| `evaluator` | AI evals against baseline | No | `composer-2.5` (fast) |
-| `explorer` | Fast "where is X" | No | `composer-2.5` (fast) |
-| `debugger` | Root cause of failures | Yes | inherit |
-
-The installer maps `composer-2.5` to `haiku` for Claude Code. Pin a `model:` only with an exact model ID.
-
-**Model fit:** strongest model for kickoff, architecture, planning, security, review, and hard debugging; a strong coding model for implementation; a fast model for searches and running checks.
+The main agent owns the plan, the tracker, the checkpoint, and the conversation; it delegates focused work. No subagent support → run the same steps inline, in the same order. Roster, model per subagent, and model fit: [PLAYBOOK.md → Part 5](PLAYBOOK.md#part-5-subagents-and-models).
 
 **Small or fast model as the main agent:**
 - Do one unit and one step at a time; no parallel subagents.
@@ -225,21 +207,19 @@ Adapted from [Ponytail](https://github.com/DietrichGebert/ponytail) (MIT, © 202
 - Verify a package exists (registry or lockfile) before importing it. Security issue found → stop and report (**security-review**).
 
 **Style:** read 2–3 sibling files first and match them.
-- New or heavily changed file: 2–3 line header — what it owns, what it does not, where it fits.
-- One-line docstring on public APIs and non-obvious helpers only.
+- New or heavily changed source → short top header (language comment): what it owns, why / findable terms (domain, entry points), what it does not. Skip generated, lock, pure config. Ownership change → update.
+- Comment **why** while coding when non-obvious (branch, invariant, trust boundary, workaround, order); one short line, never narrate. One-line docstring on public/non-obvious helpers.
 - Domain names from the module; no vague names (`data`, `handler2`); no new abbreviations.
 - Project logger, never `print`, on production paths; log at boundaries (start/end, external calls, validation failures, errors) with the request ID; no secrets or full PII.
-- Comments: only the **why** the code cannot show, in one line.
 
-**New files:** only when the user or the active skill requires them. `docs/` artifacts come from feature-design, plan, compound, architecture, brainstorm, or documentation. Under 10 lines → put it in the nearest existing module.
+**New files:** only when the user or active skill requires them. `docs/` from feature-design, plan, compound, architecture, brainstorm, or documentation. Under 10 lines → nearest existing module.
 
-**Risk:** before any change, name what else it touches and label it [Low] / [Medium] / [High]. Medium/High → state impact, dependencies, and rollback.
+**Risk:** name what else the change touches; label [Low] / [Medium] / [High]. Medium/High → impact, deps, rollback.
 
 ## Communication
 
 - Conclusion first, then evidence, risks, and the recommendation.
 - Plain language; one idea per sentence; jargon only for technical readers.
-- 3+ step work: show **Goal**, numbered **Steps**, lettered substeps, and **You are here**.
-- Handoffs name paths and what is decided vs open.
-- User replies stay in full sentences.
-- End every reply, after the Done loop table, with one-line bullets (omit empty ones): **Done** · **Changed** (Before → After) · **Next** · **Pending / needs you** · **Risk / skipped**.
+- 3+ step work: **Goal**, numbered **Steps**, lettered substeps, **You are here**.
+- Handoffs name paths and decided vs open. User replies stay in full sentences.
+- After the Done loop table: one-line bullets (omit empty): **Done** · **Changed** (Before → After) · **Next** · **Pending / needs you** · **Risk / skipped**.

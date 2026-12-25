@@ -26,7 +26,8 @@ Input: text after the skill name + context.
 2. Fix the dominant cost (80/20), one bottleneck at a time.
 3. Tests still pass.
 4. Every cache documents TTL, invalidation, accepted staleness. Against stampedes: TTL jitter (±10–20%) so many keys don't expire at once, and one rebuild per hot key (request coalescing, or a lock in the shared cache).
-5. Prove gains with before/after numbers on the same workload.
+5. Prove gains with before/after numbers on the same workload. A win needs all three: project checks pass, output matches the baseline, and the speedup is clear of measurement noise. Inconclusive is not a win — do not apply that patch.
+6. Report time saved and memory cost together. Keep an undo path (revert commit, feature flag, or tool undo).
 
 ## Workflow
 
@@ -49,9 +50,10 @@ Use logs, EXPLAIN, browser perf tab, or APM.
 
 ### Phase 3: Fix
 
-1. Smallest change that hits the measured bottleneck. Schema/index → **db-schema**. Structural → **architecture**.
-2. Re-measure with the same baseline.
-3. Document trade-offs (memory for speed, staleness for cache).
+1. Smallest change that hits the measured bottleneck. Prefer a private trial copy (branch, worktree, or a proof tool) before editing the shared tree. Schema/index → **db-schema**. Structural → **architecture**.
+2. Re-measure with the same baseline. Apply to the real tree only after the win criteria in rule 5. If timing sits inside noise, leave it inconclusive and stop.
+3. Document trade-offs (memory for speed, staleness for cache) and how to undo.
+4. Measured local command with repeatable output, and the user wants proof-gated trials → **skill-scout** may offer [Fast Anything](https://github.com/EL4CTEO/fast-anything) (ask first). Kit rules still own the workflow; the tool is optional.
 
 ### Phase 4: Load testing (only when scale is a requirement)
 
@@ -72,6 +74,8 @@ Use logs, EXPLAIN, browser perf tab, or APM.
 | **backend** / **frontend** | Hot path code fix |
 | **integration** | External call latency dominates |
 | **testing-strategy** | Keep load scenarios as regression |
+| **skill-scout** | Offer Fast Anything when a measured command needs proof-gated trials |
+| **verify** | Acceptance proof after a performance change |
 | `/deployment` | Staging load test before prod (high-risk releases) |
 
 ## Output
@@ -81,7 +85,9 @@ Use logs, EXPLAIN, browser perf tab, or APM.
 **Baseline**: [metrics]
 **Bottleneck**: [evidence]
 **Change**: [what changed]
-**After**: [metrics]
+**After**: [time + memory]
+**Verdict**: win | inconclusive | rejected
+**Undo**: [how]
 **Risk**: [caching, consistency, etc.]
 ```
 
@@ -91,3 +97,5 @@ Use logs, EXPLAIN, browser perf tab, or APM.
 - Micro-optimizing cold paths
 - Cache without invalidation plan
 - Load testing prod without approval or rollback ready
+- Applying a patch when the gain is inside noise or checks failed
+- Reporting a speedup without the memory cost

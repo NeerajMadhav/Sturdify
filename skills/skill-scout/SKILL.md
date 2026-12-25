@@ -26,7 +26,7 @@ Announce `Active skill: <name> — <one-line goal>`. Different skill fits → st
 2. Act unasked when the need is clear and the source passes policy.
 3. Never pass `--bypass-audit`. HIGH or CRITICAL audit result blocks the install, even from a trusted owner. Second gate: the manifest `policy.scanner` (SkillSpector) when installed — a finding at a `block_severity` level blocks; any other non-`SAFE` or incomplete result → ask with the findings.
 4. Skills run with full agent permissions. Unknown authors always need the user's yes.
-5. Install a needed skill only when it is missing from the project folders and, for a global install, from `~/.agents/skills/` and `~/.claude/skills/`. Already present → leave it. Refresh only when asked ([Phase 5](#phase-5-update)).
+5. Install a needed skill only when missing from this install's skill folders: project install → project folders (a home copy does not cover teammates), global → home folders. Already present → leave it. Refresh only when asked ([Phase 5](#phase-5-update)).
 6. Log each install, update, or block in `project_context/ops.md` → **Agent skills**.
 
 ## Workflow
@@ -39,7 +39,7 @@ Read `package.json` dependencies, `requirements.txt` / `pyproject.toml`, `go.mod
 
 1. Missing **core** manifest skills → install set. On a project install, skip `frontend-ui-engineering`, `frontend-design`, and `web-design-guidelines` unless the project has screens. A global install keeps them, because one install serves every project.
 2. **Conditional** skills whose `signals` match → install set.
-3. **Ask-first** entries whose `when` holds (e.g. Graphify for a large codebase) → ask once with `requires` and `why`. Yes → install the skill and its tool; add its output folder (e.g. `graphify-out/`, `.archify/`) to `.gitignore` unless the team wants it committed. Never enable a vendor's always-on "use me before every search" rule unless asked. Archify: install `archify` only; make pages and PR diagrams only when the user asks.
+3. **Ask-first** entries whose `when` holds (e.g. Graphify for a large codebase, Fast Anything for a measured slow command) → ask once with `requires` and `why`. Yes → install the skill and its tool; add its output folder (e.g. `graphify-out/`, `.archify/`, `.fast/`) to `.gitignore` unless the team wants it committed. Never enable a vendor's always-on "use me before every search" rule unless asked. Archify: install `archify` only; pages/PR diagrams only when asked. Fast Anything: CLI from `requires`, then `fast-anything` only (not companion skills); kit **performance** owns the workflow.
 4. Need not in the manifest → `npx skills find <keywords>`; shortlist up to 3.
 5. Scanner (`policy.scanner.tool`) not on PATH → ask once to install it, with `requires` and `why`. No → log `scan skipped` in **Agent skills** and continue.
 
@@ -54,7 +54,7 @@ Read `package.json` dependencies, `requirements.txt` / `pyproject.toml`, `go.mod
 
 ### Phase 4: Install
 
-1. Install only missing names (rule 5). Project root: `npx -y skills add <source> --skill <name> -a <agents> --copy -y`. `<agents>` = `cursor` (writes `.agents/skills`, also read by Codex), plus `claude-code` if `.claude/` exists. Sturdify installed globally (`GLOBAL.md` in `~/.agents/skills/`, none in the project) → add `-g`, so skills land in `~/.agents/skills/` (and `~/.claude/skills/` when `~/.claude/` exists), use `skills remove … -g` and `skills update -g` to match, and scan there; the project keeps only `project_context/`.
+1. Detect clients from [manifest.json](manifest.json) `clients[].detect` (project markers, home markers, CLI on PATH), as `bin/install.mjs` does. Install only missing names (rule 5): `npx -y skills add <source> --skill <name> -a <agents> --copy -y`, agents = `shared.skills_cli` plus each detected client's `skills_cli`. Global → `-g`. Copy into each detected client's `skill_dirs`. Project keeps only `project_context/` on a global install.
 2. Audit lines: `<skill> · <scanner> · <PASS|WARN|FAIL> · <level>`. WARN/FAIL at a blocked level → `npx -y skills remove <name> -y`; report it.
 3. Scanner installed → `<tool> <args> .agents/skills/<name>` (static only; never drop `--no-llm` without the user's yes — it sends file contents to an AI provider). Read `risk_assessment` (`recommendation`, `max_issue_severity`) and `analysis_completeness.is_complete` from the JSON: `max_issue_severity` in `block_severity` → remove and report; otherwise not `SAFE` or incomplete → ask with the top findings (rule id, file:line, the flagged text) and your read of each — static scans flag keywords in docs (e.g. a security skill naming the attack it prevents), so recommend keep or remove per finding; `SAFE` and complete → keep. Exit code 2 → report the error; never treat it as a pass.
 4. Confirm with `npx skills list`.
@@ -74,7 +74,7 @@ Read `package.json` dependencies, `requirements.txt` / `pyproject.toml`, `go.mod
 Only when **all** hold: project-specific workflow or convention; came up ≥2 times (or user asked); no installed or trusted registry skill covers it; it changes agent behavior, not just a fact (facts → `learnings.md` via **learn**).
 
 1. Ask once with a recommendation: name, one-line purpose, the repeated situations.
-2. Yes → write `.agents/skills/<name>/SKILL.md` (copy to `.claude/skills/<name>/` when `.claude/` exists). Frontmatter: `name` = folder; `description` with purpose, "Triggers on:", "Do NOT use for:". Body links `../GLOBAL.md`, lists steps, under 150 lines. No scripts unless unavoidable.
+2. Yes → write `.agents/skills/<name>/SKILL.md` (copy to detected clients' `skill_dirs`). Frontmatter: `name` = folder; `description` with purpose, "Triggers on:", "Do NOT use for:". Body links `../GLOBAL.md`, lists steps, under 150 lines. No scripts unless unavoidable.
 3. Name one request that should trigger it and one that should not; confirm the description separates them.
 4. Scanner installed → scan the new skill folder as in Phase 4 step 3; fix any finding before keeping it (broad-trigger findings usually mean the description needs narrowing).
 

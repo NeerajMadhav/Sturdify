@@ -79,7 +79,29 @@ Done when: each check is `PASS`, `FAIL`, or `INCONCLUSIVE`, with the evidence. `
 
 Read before writing. Reuse before building. One change, one check. Prove it in the running system when that system can run. Check empty, error, and loading when those states exist. Search every occurrence when renaming. Ask before deleting data, writing shared storage, publishing, committing, pushing, or deploying. Validate input at the trust boundary. No secrets in code or logs. Say what you did not verify.
 
-## Part 5: Short form to paste into another model
+## Part 5: Subagents and models
+
+Who owns what and how a small main model works: `GLOBAL.md` → **Subagents and models**.
+
+| Subagent | Job | Writes files | Model |
+|----------|-----|--------------|-------|
+| `planner` | Plans with steps and substeps | No | inherit |
+| `architect` | Design review: boundaries, scale, operability | No | inherit (strongest) |
+| `implementer` | One plan unit | Yes | inherit |
+| `verifier` | Run proofs and checks | No | `composer-2.5` (fast) |
+| `reviewer` | Fresh-context diff review | No | inherit |
+| `security-auditor` | Auth, tenancy, secrets, input | No | inherit |
+| `data-reviewer` | Migrations, queries, tenant isolation | No | inherit |
+| `ui-reviewer` | Rendered UI and accessibility | No (uses the browser) | inherit |
+| `evaluator` | AI evals against baseline | No | `composer-2.5` (fast) |
+| `explorer` | Fast "where is X" | No | `composer-2.5` (fast) |
+| `debugger` | Root cause of failures | Yes | inherit |
+
+`composer-2.5` is a Cursor model; the installer maps it to `haiku` for Claude Code. Clients without subagent files run the same roles inline. Pin a `model:` only with an exact model ID.
+
+**Model fit:** strongest model for kickoff, architecture, planning, security, review, and hard debugging; a strong coding model for implementation; a fast model for searches and running checks.
+
+## Part 6: Short form to paste into another model
 
 ```
 TASK: <one-sentence goal>

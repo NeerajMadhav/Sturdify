@@ -1,14 +1,14 @@
 {
   "name": "sturdify",
   "version": "0.2.0",
-  "description": "Skills, subagents, and project templates that take AI-built prototypes to a reliable MVP. Works with Cursor, Claude Code, and Codex.",
+  "description": "Skills, subagents, and project templates that take AI-built prototypes to a reliable MVP. Works with Cursor, Claude Code, Codex, GitHub Copilot, Windsurf, Kiro, Antigravity, and OpenCode.",
   "private": true,
   "license": "MIT",
   "author": "NeerajMadhav",
   "repository": { "type": "git", "url": "git+https://github.com/NeerajMadhav/sturdify.git" },
   "homepage": "https://github.com/NeerajMadhav/sturdify#readme",
   "bugs": { "url": "https://github.com/NeerajMadhav/sturdify/issues" },
-  "keywords": ["agent-skills", "cursor", "claude-code", "codex", "ai-agents", "mvp", "production-readiness"],
+  "keywords": ["agent-skills", "agents-md", "cursor", "claude-code", "codex", "github-copilot", "windsurf", "kiro", "antigravity", "opencode", "ai-agents", "mvp", "production-readiness"],
   "type": "module",
   "bin": { "sturdify": "bin/install.mjs" },
   "scripts": {

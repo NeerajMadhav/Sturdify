@@ -25,6 +25,7 @@ Offline fallbacks, versions pinned in `skills-lock.json`. Their original license
 | web-design-guidelines | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) | Core; no bundled copy |
 | graphify (ask-first) | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) | Apache-2.0; only when the user says yes |
 | archify (ask-first) | [tt-a1i/archify](https://github.com/tt-a1i/archify) | Apache-2.0; only when the user says yes |
+| fast-anything (ask-first) | [EL4CTEO/fast-anything](https://github.com/EL4CTEO/fast-anything) | Apache-2.0 or MIT; only when the user says yes; CLI via npm, not bundled |
 
 Any other skill the installer or `skill-scout` pulls from a third-party repo keeps that repo's license and credit.
 
@@ -46,6 +47,7 @@ Credit for these ideas goes only to the sources below. Sturdify rewrote them int
 | Back-of-envelope capacity estimate; cache stampede prevention | `system-design` skill by maddhruv ([AbsolutelySkilled](https://github.com/AbsolutelySkilled/AbsolutelySkilled)) | MIT (declared in its SKILL.md) | `architecture`, `performance` |
 | Agent harness practices: sandbox secrets, deferred tools, large-result offload, aggregates in code | [truefoundry/trueforge](https://github.com/truefoundry/trueforge) | MIT, TrueFoundry | `ai-features`, `architecture` (ideas only; runtime not bundled) |
 | Agent-to-UI trust rules: untrusted streamed output; consent before side effects | [ag-ui-protocol/ag-ui](https://github.com/ag-ui-protocol/ag-ui) | MIT, CopilotKit / AG-UI | `ai-features`, `frontend`, `security-review` (ideas only; protocol and SDKs not bundled) |
+| Proof-gated performance: private trial, noise-clear speedup, time with memory, undo | [EL4CTEO/fast-anything](https://github.com/EL4CTEO/fast-anything) | Apache-2.0 or MIT | `performance` (ideas only); CLI/skill ask-first via `skill-scout` |
 
 ## Public standards and tool docs (referenced, not copied)
 

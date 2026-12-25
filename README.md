@@ -1,8 +1,12 @@
 # Sturdify
 
+[![validate](https://github.com/NeerajMadhav/Sturdify/actions/workflows/validate.yml/badge.svg)](https://github.com/NeerajMadhav/Sturdify/actions/workflows/validate.yml)
+[![License: MIT](https://img.shields.io/github/license/NeerajMadhav/Sturdify)](LICENSE)
+[![Node.js 18+](https://img.shields.io/badge/node-%3E%3D18-339933)](package.json)
+
 Make AI-built prototypes sturdy enough for real users.
 
-Agent skills, subagents, and project templates that take a project from raw client requirements — or a half-built, AI-generated prototype — to a reliable MVP that 20–50 real people can use, one stage at a time, with evidence at every step. Works in Cursor, Claude Code, and Codex.
+Agent skills, subagents, and project templates that take a project from raw client requirements — or a half-built, AI-generated prototype — to a reliable MVP that 20–50 real people can use, one stage at a time, with evidence at every step. Works with the main Agent-Skills clients: Cursor, Claude Code, Codex, GitHub Copilot, Windsurf, Kiro, Antigravity, and OpenCode.
 
 ## Quick start
 
@@ -24,7 +28,7 @@ npx github:NeerajMadhav/sturdify --target .
 # Windows PowerShell: powershell -File sturdify\scripts\install.ps1 -Target C:\path\to\your-project
 ```
 
-Options: `--tools cursor,claude,codex` picks the tools, and `--skip-external` installs without downloading external skills. Use one mode per machine and project: having both makes the agent list each skill twice.
+Options: `--tools cursor,claude,codex,copilot,windsurf,kiro,antigravity,opencode` picks the clients (omit to auto-detect; the ids, markers, and paths live in `skills/skill-scout/manifest.json` → `clients`, so adding a client is one entry there), and `--skip-external` installs without downloading external skills. Use one mode per machine and project: having both makes the agent list each skill twice.
 
 Open the project in your agent and say one of (with a global install, `kickoff` or `adopt` creates `project_context/` from the templates bundled in the kickoff skill):
 
@@ -40,10 +44,10 @@ Re-run the installer (same mode) any time to update the kit. Your `project_conte
 
 | What | Where | Read by |
 |------|-------|---------|
-| Kit skills, plus vetted external skills that are not already in the project or the global skill folders | `.agents/skills/` | Cursor, Codex (also Copilot, OpenCode) |
-| Same skills | `.claude/skills/` | Claude Code |
+| Kit skills, plus vetted external skills not already in the project's skill folders | `.agents/skills/` | Cursor, Codex, Copilot, OpenCode, Windsurf, Antigravity |
+| Same skills, for clients that don't read `.agents/skills/` | `.claude/skills/`, `.kiro/skills/` when those clients are selected | Claude Code, Kiro |
 | 11 subagents | `.cursor/agents/`, `.claude/agents/` (converted) | Cursor, Claude Code |
-| Always-on rules | Managed block in `AGENTS.md`; `CLAUDE.md` imports it | All |
+| Always-on rules | Managed block in `AGENTS.md`; `CLAUDE.md` imports it when Claude Code is selected (the others read `AGENTS.md` directly) | All Agent-Skills clients |
 | Git guard hook (asks before commit, push, merge, pull, rebase, and git config writes; blocks `--author`, identity changes, AI trailers, skipped hooks; a best-effort backstop to rule 10, not a sandbox) | `.cursor/hooks.json` (only if absent), `.cursor/hooks/git-guard.mjs` | Cursor |
 | Project source of truth | `project_context/` (templates: `skills/kickoff/templates/project_context/`) | All |
 
@@ -51,15 +55,15 @@ With `--global` the same pieces go to your home folder instead, and no project f
 
 | What | Where |
 |------|-------|
-| Kit skills + all external skills (core and every stack skill, so no project needs its own) | `~/.agents/skills/` (Cursor, Codex), `~/.claude/skills/`; `skill-scout` adds later ones there too (`skills add -g`) |
+| Kit skills + all external skills (core and every stack skill, so no project needs its own) | `~/.agents/skills/` (shared), plus `~/.claude/skills/`, `~/.kiro/skills/`, `~/.gemini/config/skills/` when those clients are selected; `skill-scout` adds later ones with `skills add -g` |
 | Subagents | `~/.cursor/agents/`, `~/.claude/agents/` (editor only; Cloud Agents don't read them) |
-| Always-on rules | `~/.cursor/rules/sturdify.mdc`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md` (managed block). Cursor documents User Rules (Customize → Rules), not this file; if the rule doesn't show there, paste `templates/AGENTS.block.md` into a User Rule |
+| Always-on rules, one user-level file per selected client | Cursor `~/.cursor/rules/sturdify.mdc` · Claude Code `~/.claude/CLAUDE.md` · Codex `~/.codex/AGENTS.md` · Copilot `~/.copilot/copilot-instructions.md` · Windsurf `~/.codeium/windsurf/memories/global_rules.md` (6,000-char limit) · Kiro `~/.kiro/steering/AGENTS.md` · Antigravity `~/.gemini/GEMINI.md` · OpenCode `~/.config/opencode/AGENTS.md`. `CODEX_HOME`, `COPILOT_HOME`, `KIRO_HOME`, and `OPENCODE_CONFIG_DIR` are honoured. Cursor documents User Rules (Customize → Rules), not this file; if the rule doesn't show there, paste `templates/AGENTS.block.md` into a User Rule |
 | Git guard | `~/.cursor/hooks/git-guard.mjs`, added to `~/.cursor/hooks.json` next to your existing hooks (old file kept as `hooks.json.bak`) |
 | `project_context/` | Created per project by `kickoff` or `adopt` when you ask |
 
-- **Claude Code** files are added when the project has `.claude/` or `CLAUDE.md`, or the `claude` command exists. Force a set with `--tools cursor,claude,codex`.
+- **Auto-detect** (when `--tools` is omitted): a client is selected when its project folder (project install), its home config folder, or its CLI on PATH is found; PATH is checked by looking at the folders, so nothing is run. Nothing found → Cursor, and the installer says so. Force a set with `--tools …`.
 - **Cursor may list each skill twice** when both `.agents/skills/` and `.claude/skills/` exist (how Cursor handles that isn't documented). The copies are identical, so either works. If you don't use Claude Code here, install with `--tools cursor,codex`.
-- **External skills:** a core set plus skills matched to the detected stack (React/Next, Postgres, Supabase), downloaded through the skills CLI at the commit pinned in `skills-lock.json`, so upstream changes arrive only after a reviewed lock update (`skill-scout` shows the `npx skills check` diff and asks before updating). A project install skips the UI core skills when the project has no screens. A global install keeps them. An external skill that is already in the project, or already in the global skill folders, is left in place. Only a needed skill that is missing is installed. The skills CLI audit and the optional scanner are a first filter, not protection: [Trail of Bits got malicious skills past them](https://blog.trailofbits.com/2026/06/03/the-sorry-state-of-skill-distribution/), so the pin and the reviewed diff are the real control. Audit WARN/FAIL at HIGH or CRITICAL is removed. If [SkillSpector](https://github.com/NVIDIA/SkillSpector) is installed (optional, Python 3.12/3.13), every external skill is also scanned statically: a CRITICAL finding removes it; any other non-SAFE result is flagged for review (static scans flag keywords in documentation skills, so review rather than auto-remove). Offline, bundled copies are used. `--skip-external` skips downloads.
+- **External skills:** a core set plus skills matched to the detected stack (React/Next, Postgres, Supabase), downloaded through the skills CLI at the commit pinned in `skills-lock.json`, so upstream changes arrive only after a reviewed lock update (`skill-scout` shows the `npx skills check` diff and asks before updating). A project install skips the UI core skills when the project has no screens. A global install keeps them. An external skill already in this install's skill folders is left in place (a project install ignores your home folder, so the committed repo is complete for teammates). Only a needed skill that is missing is installed. The skills CLI audit and the optional scanner are a first filter, not protection: [Trail of Bits got malicious skills past them](https://blog.trailofbits.com/2026/06/03/the-sorry-state-of-skill-distribution/), so the pin and the reviewed diff are the real control. Audit WARN/FAIL at HIGH or CRITICAL is removed. If [SkillSpector](https://github.com/NVIDIA/SkillSpector) is installed (optional, Python 3.12/3.13), every external skill is also scanned statically: a CRITICAL finding removes it; any other non-SAFE result is flagged for review (static scans flag keywords in documentation skills, so review rather than auto-remove). Offline, bundled copies are used. `--skip-external` skips downloads.
 
 ## How work flows
 
@@ -107,6 +111,7 @@ One fix budget for the whole unit: 3 rounds in total across `implementer` and `d
 - Project-specific skills are proposed only for repeated workflows no trusted skill covers — and only with your yes
 - Graphify code graph offered for large codebases (ask first)
 - Archify map offered when you ask for a diagram, or when adopt finds an unfamiliar codebase with several components (ask first). Pages and PR diagrams only when you ask
+- Fast Anything offered when a command is measured as slow and you want proof-gated trials (ask first). Needs Node 24.14+; use trusted projects and disposable data
 - A project with screens gets its own repo-root `DESIGN.md`, filled from that product. Another company's design file is copied only when you name that look
 
 ## Readiness levels
@@ -149,4 +154,4 @@ The validator checks skill frontmatter against the Agent Skills spec, that every
 
 ## License
 
-Sturdify is [MIT](LICENSE). That covers only Sturdify's own work. Every external skill, ruleset, idea, or standard used here keeps its own license, and **credit for that part goes only to the original person or organization** — even if we have not named them yet in the notices. Full list: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Origin map: [SOURCES.md](SOURCES.md).
+Sturdify is [MIT](LICENSE). That covers only Sturdify's own work. Report a vulnerability privately; see [SECURITY.md](SECURITY.md). Every external skill, ruleset, idea, or standard used here keeps its own license, and **credit for that part goes only to the original person or organization** — even if we have not named them yet in the notices. Full list: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Origin map: [SOURCES.md](SOURCES.md).

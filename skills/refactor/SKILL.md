@@ -44,7 +44,7 @@ State: smell (duplication, long function, wrong layer, etc.), proposed change, f
 
 1. Coverage thin → add or tighten tests first (characterization tests OK).
 2. Refactor in minimal diffs.
-3. File responsibility changed → update the **module header**. Signatures or behavior boundaries shifted → refresh one-line docstrings.
+3. File responsibility changed → update the **file header** paragraph. Signatures or behavior boundaries shifted → refresh one-line docstrings and why-comments that no longer match.
 4. Re-run tests after each logical step.
 5. No drive-by features, unrelated cleanup, or new files unless splitting is the goal.
 

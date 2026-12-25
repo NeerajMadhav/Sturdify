@@ -7,6 +7,7 @@ How this team and client want things done. Every skill reads this before acting.
 
 ## Code style
 <!-- e.g. - 2026-12-08 — Prefer small pure functions; no classes for stateless logic. (user) -->
+<!-- Kit default (GLOBAL Code): short file-header paragraph on new/changed source files; comment the why when it is not obvious. -->
 
 ## Process
 <!-- e.g. - 2026-12-08 — Always show the plan before editing more than 3 files. (user) -->

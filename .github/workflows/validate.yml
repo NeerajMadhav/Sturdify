@@ -1,0 +1,24 @@
+# Runs the kit validator on every push and pull request, on Linux and Windows,
+# so a README CI badge and a pull request check reflect the same check maintainers run locally.
+name: validate
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      - run: node bin/validate.mjs
