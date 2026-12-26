@@ -37,7 +37,7 @@ Input = text after the skill name + conversation context.
 ### Phase 2: Eval set (before tuning prompts)
 
 1. Golden set from real requirements and real/realistic inputs: 20–50 cases — normal, edge, adversarial (injection, off-topic, empty, very long), must-refuse. Store in the repo (e.g. `evals/<feature>/cases.jsonl`).
-2. Scorers: exact/schema match and rules first; written model-graded rubric only where needed; human review of a sample.
+2. Scorers: exact/schema match and rules first; written model-graded rubric only where needed; human review of a sample. Test a model grader before trusting it: give it known-bad answers (filler text, off-topic, confidently wrong) beside known-good ones. A bad one passes → fix the rubric first; repeat when the rubric or grader model changes.
 3. `eval` command in `ops.md` → **Commands**; threshold and baseline in `ops.md` → **AI eval baselines**. Run in CI on any change to prompts, model config, retrieval, or tools.
 4. Use the repo's eval tool (promptfoo, Braintrust, LangSmith, Langfuse, pytest-based). None → a plain test file that loads cases and asserts scores. Ask before adding a dependency.
 

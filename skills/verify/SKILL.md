@@ -23,6 +23,7 @@ Announce `Active skill: <name> — <one-line goal>`. Different skill fits → st
 3. Map each AC/plan item to code location + proof + result.
 4. Same test command, env, and artifact the team ships with; take commands from `project_context/ops.md` when present.
 5. Per check `PASS` | `FAIL` | `INCONCLUSIVE`; overall `VERIFIED` | `NOT VERIFIED` | `BLOCKED` ([Done loop](../GLOBAL.md#done-loop) words). A checked plan Progress box is not a PASS.
+6. **Numbers trace to their source** (report, dashboard, export, total, migration count): recalculate each key figure a second way from the source data, compare row counts, and open a few source rows, including the largest and an odd one (empty, duplicate, refund). Name the rows and source checked. Re-running the same query proves nothing. Mismatch → FAIL; source not reachable → INCONCLUSIVE.
 
 Sources, in order: `docs/features/*-spec.md` (AC **Proof:** lines) → `docs/plans/*-plan.md` (unit **Verify** steps, **Covers:** AC ids) → user claim (must be falsifiable).
 

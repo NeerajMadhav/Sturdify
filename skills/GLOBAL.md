@@ -25,7 +25,7 @@ Apply to every skill and every agent task, in any agent and with any model. Tool
 
 Every task, every model. A task is done only when its proof passes.
 
-1. Turn the request into checks: what must be true + how to prove it (test, command, file read, screenshot).
+1. Turn the request into checks: what must be true + how to prove it (test, command, file read, screenshot; numbers → [trace to source](verify/SKILL.md#rules)).
 2. Run every check. Quote the decisive output line.
 3. Re-read the user's request word by word. Several requests → number them; each gets a check; unfinished ones go under **Pending**. Any item not covered → add a check.
 4. Any FAIL or gap → fix the root cause, then re-run **all** checks, not only the failed one.

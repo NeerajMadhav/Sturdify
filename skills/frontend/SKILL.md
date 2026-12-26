@@ -33,7 +33,7 @@ Target = text after the skill name + conversation context.
 
 1. Identify framework and styling approach.
 2. Read `project_context/ui.md` (UI stack and data layer, design system, states, accessibility target), repo-root `DESIGN.md` when it exists, and `preferences.md`. This work adds screens and `ui.md` is missing → copy `../kickoff/templates/project_context/ui.md`, then fit `maturity.yml` with **maturity-gate** Phase 1. Stack choice not recorded yet → write it to `ui.md` → **Stack & data layer**. Screens exist and `DESIGN.md` is missing → copy `../kickoff/templates/DESIGN.md`, fill it from this product's tokens, and link it from `ui.md` → Design system. Copy another company's design file only when the user named that look.
-3. Find similar components to mirror. Clarify: new build, fix, or review.
+3. Find similar components to mirror. Clarify: new build, fix, or review. The look or motion is unclear and nothing in the repo settles it → ask for an example (screenshot, recording, similar product) and what to take from it. Follow the idea; do not copy its brand or assets.
 4. Apply installed skills: **frontend-ui-engineering** (app screens); **frontend-design** (own visual direction: brand, landing, first-run screens, grounded in the product's subject); **web-design-guidelines** (reviews); **vercel-react-best-practices** (React/Next.js); **vercel-composition-patterns** (React component APIs with many props or variants).
 
 ### Phase 1b: Design contract (new screens)

@@ -1,9 +1,5 @@
 # Sturdify
 
-[![validate](https://github.com/NeerajMadhav/Sturdify/actions/workflows/validate.yml/badge.svg)](https://github.com/NeerajMadhav/Sturdify/actions/workflows/validate.yml)
-[![License: MIT](https://img.shields.io/github/license/NeerajMadhav/Sturdify)](LICENSE)
-[![Node.js 22+](https://img.shields.io/badge/node-%3E%3D22-339933)](package.json)
-
 Make AI-built prototypes sturdy enough for real users.
 
 Agent skills, subagents, and project templates that take a project from raw client requirements — or a half-built, AI-generated prototype — to a reliable MVP that 20–50 real people can use, one stage at a time, with evidence at every step. Works with any coding agent. Cursor, Claude Code, Codex, GitHub Copilot, Windsurf, Kiro, Antigravity, OpenCode, and Grok Build get their own formats; many more are recognised by name (`--list-tools`), or by the skills folder they already have; anything else works through two open standards (`AGENTS.md` and `.agents/skills/`).

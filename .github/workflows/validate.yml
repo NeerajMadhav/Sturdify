@@ -1,5 +1,5 @@
 # Runs the kit validator and the tests on every push and pull request, on the systems and Node versions the kit supports,
-# so a README CI badge and a pull request check reflect the same checks maintainers run locally.
+# so a pull request check reflects the same checks maintainers run locally.
 name: validate
 
 on:

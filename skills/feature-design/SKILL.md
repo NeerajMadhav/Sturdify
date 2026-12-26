@@ -50,7 +50,7 @@ Ask only what changes the spec; skip what is clear:
 | Edge cases | Errors, empty states, limits |
 | Success criteria | How to know it works |
 
-Natural options → single-select. User vague → propose 2–3 concrete directions.
+Natural options → single-select. User vague → propose 2–3 concrete directions. Look or behavior hard to put into words → ask for an example (screenshot, recording, similar product) and what to take from it; note both in the spec.
 
 ### Phase 4: Write Feature Spec
 
