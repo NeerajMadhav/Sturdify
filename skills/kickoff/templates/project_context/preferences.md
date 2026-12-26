@@ -11,6 +11,7 @@ How this team and client want things done. Every skill reads this before acting.
 
 ## Process
 <!-- e.g. - 2026-12-08 — Always show the plan before editing more than 3 files. (user) -->
+<!-- Check-ins: default is after each plan unit. e.g. - 2026-12-26 — Hands-off: work through and let me review at the end. (user) -->
 
 ## Communication
 <!-- e.g. - 2026-12-08 — Explain in plain language; client-facing summaries without jargon. (client) -->

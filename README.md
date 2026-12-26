@@ -50,6 +50,7 @@ Open the project in your agent and say one of (with a global install, `kickoff` 
 | New project | "Kick off a new project with these requirements: …" |
 | Existing code | "Adopt this project into the kit" |
 | Any time | "What next?" — finishes interrupted work first, then gives one next step |
+| Fewer interruptions | "Take your time, I'll review at the end" — makes reversible decisions itself and lists them; still stops when stuck, or for anything high-risk or irreversible |
 
 **Update:** re-run the installer (same mode). It keeps a record in `.agents/sturdify.json`, so it replaces only files it wrote. A file you edited, or your own skill with the same name, is first copied to `.agents/sturdify-backup/<time>/` and named in the output. Files the kit no longer ships are removed, and external skills move to the newly reviewed version. **Check:** the same command with `--check` shows missing, edited, and out-of-date files and changes nothing (exit 1 = needs an update). **Remove:** the same command with `--uninstall`; `project_context/` and your own files stay.
 

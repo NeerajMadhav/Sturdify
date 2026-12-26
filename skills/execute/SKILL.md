@@ -87,7 +87,7 @@ After each unit:
 - [ ] U3: ...
 ```
 
-Ask: **Continue next unit** | **Pause** | **Re-plan** (**plan**)
+Ask: **Continue next unit** | **Pause** | **Re-plan** (**plan**). [Hands-off mode](../PLAYBOOK.md#hands-off-mode) → show the progress and continue without asking.
 
 ### Phase 4: Complete
 

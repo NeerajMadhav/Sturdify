@@ -67,6 +67,7 @@ Not copied: `evanke-slicksheet` (personal, not general-purpose).
 | Webhook, email, locale, public-page, product-event, and prompt-cache checks in `integration`, `frontend`, `observability`, `ai-features` | Original; gaps found by a topic search over all skills (2026-12-25) |
 | `test/security.test.mjs`, path confinement in `bin/lib/ledger.mjs`, isolated `npx`, content hash check | Original; from attacking the installer as a hostile project (2026-12-25) |
 | `verify` rule 6, `ai-features` grader test, example requests in `feature-design` and `frontend` | Original wording. Prompted by a user-supplied excerpt of [Staying Ahead's AI rules guide](https://stayingahead.com/spacex-ai-rules-playbook) (2026-12-26); no text copied, its figures not verified |
+| `PLAYBOOK.md` hands-off mode, view-again step in `frontend`, **Look here first** line | Original wording. Prompted by a user-supplied excerpt of tips on having Claude check its own work (2026-12-26; source page not given); no text copied |
 | `evals/` | Original. Prompts that must pick each skill, run in one model call (2026-12-25) |
 
 ## New in this kit

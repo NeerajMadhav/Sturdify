@@ -27,7 +27,7 @@ Done when: you can name the files that change and why.
 ### Step 3: Plan
 
 - Bug, rename, or 1–2 files: numbered steps in the reply.
-- New feature or 3+ files: write the plan, then wait for approval unless the user already said to plan and build.
+- New feature or 3+ files: write the plan, then wait for approval unless the user already said to plan and build, or chose [hands-off mode](#hands-off-mode).
 - Last step is the proof for each numbered ask.
 
 ### Step 4: Do
@@ -75,6 +75,15 @@ Done when: each check is `PASS`, `FAIL`, or `INCONCLUSIVE`, with the evidence. `
 - Small: find every occurrence, change them together, run the project check, then look once if there is a screen.
 - Medium: full Part 1, one shared piece reused, a test for new logic, proof for each ask.
 - Large: split into parts with their own done checks, finish one part before the next, keep a Checkpoint (Findings + Errors), then sweep for leftovers.
+
+### Hands-off mode
+
+Default is to check in (GLOBAL rule 12). Hands-off starts only when the user says so ("take your time, I'll review at the end", "don't stop to ask") or `preferences.md` → **Process** records that they did. It lasts for that task; the user wants it always → **learn** saves it.
+
+1. Do not wait for plan approval, after each unit, or on a gap with a reversible answer: choose the recommended option and continue.
+2. Log each such choice in Checkpoint **Decisions this task**: what, why, the alternative, how to undo it. List them all under **Pending / needs you** at the end.
+3. Still stop and ask: irreversible or paid actions, high-risk work (auth, payments, tenant data, secrets, data loss), `BLOCKED`, or a gap where a wrong guess wastes most of the work. Continue any independent work first.
+4. Every proof, review, and the 3-round budget still apply. It never permits commit, push, or deploy.
 
 ## Part 4: Research
 
