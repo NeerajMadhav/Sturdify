@@ -27,26 +27,25 @@ Implement an existing **plan** one unit at a time, with a verify gate between un
 4. No unit in progress → start the first `todo` unit.
 5. Prerequisites unmet → stop and name the blockers.
 
-### Phase 1b: Delegate (when subagents are available)
+### Phase 1b: Who does what
 
-The parent coordinates, keeps plan and tracker current, and talks to the user. Run each unit through:
+Build and prove each unit **inline** by default: write it, run its Verify command. A subagent re-reads everything, so delegate only when [it pays](../PLAYBOOK.md#part-5-subagents-and-models): independent units in parallel (`implementer`), or proofs with very long output (`verifier`).
 
-| Step | Subagent | Gate to continue |
-|------|----------|------------------|
-| 0. Before the first unit (plan adds a module, service, data store, queue, integration, or AI feature) | `architect` | `sound`, or `sound with changes` once the plan is updated |
-| 1. Build | `implementer` | Unit's verify command passes |
-| 2. Prove | `verifier` | All covered acceptance criteria PASS |
-| 3. UI check (UI units only) | `ui-reviewer` | No blocker findings |
-| 4. Data check (migrations, models, indexes, hot queries) | `data-reviewer` | `safe`, or `safe with fixes` once the fixes are applied |
-| 5. Security check (auth, tenant data, payments, uploads, secrets, AI tools) | `security-auditor` | `pass` or `pass with hardening` (medium/low go to the tracker) |
-| 6. Eval check (prompts, model config, retrieval, tools, guardrails) | `evaluator` | PASS against baseline |
-| After all units | [Phase 4](#phase-4-complete): **quality-gate**, then `reviewer` | Gate PASS; `approve`, or `approve with minor fixes` once applied |
+**Reviews run once, after the last unit, on the full diff**, and only the ones the change triggers. Exception: a unit with a migration, auth, tenant data, or payments is reviewed before the next unit builds on it.
 
-- Steps 3–6 may run in parallel once step 2 passes.
-- Checkers must not change files. Compare `git status --porcelain` before and after each one; a difference → show it, undo only the checker's change, and treat the result as INCONCLUSIVE.
-- A subagent's report is a claim. Check its decisive line (file, command output) before you build on it; wrong → correct it in the plan and say so.
-- INCONCLUSIVE from any step (e.g. sandbox blocked a command) → the parent runs that check inline. Never counts as a pass.
-- Independent units (no shared files, no dependency) may run as parallel `implementer`s. Dependent units run in order.
+| Trigger | Subagent | Gate to continue |
+|---------|----------|------------------|
+| Before the first unit: new module, service, data store, queue, integration, or AI feature | `architect` | `sound`, or `sound with changes` once the plan is updated |
+| New or redesigned screens | `ui-reviewer` | No blocker findings |
+| Migrations, models, indexes, hot queries | `data-reviewer` | `safe`, or `safe with fixes` once applied |
+| Auth, tenant data, payments, uploads, secrets, AI tools | `security-auditor` | `pass` or `pass with hardening` (medium/low go to the tracker) |
+| Prompts, model config, retrieval, tools, guardrails | `evaluator` | PASS against baseline |
+| Every multi-unit plan | `reviewer` | `approve`, or `approve with minor fixes` once applied |
+
+- Triggered reviews may run in parallel. No subagents → do them inline.
+- Checkers must not change files. Compare `git status --porcelain` before and after; a difference → show it, undo only the checker's change, and treat the result as INCONCLUSIVE.
+- A subagent's report is a claim. Check its decisive line before you build on it.
+- INCONCLUSIVE (e.g. sandbox blocked a command) → run that check inline. Never counts as a pass.
 
 **Iteration and fallback:**
 
@@ -56,21 +55,21 @@ The parent coordinates, keeps plan and tracker current, and talks to the user. R
 3. Subagent errors or returns nothing useful → retry once with more context. Fails again → do the step inline.
 4. Still failing after the limits → `BLOCKED`: stop the unit, mark it `blocked (reason)` in the tracker with evidence, ask the user how to proceed with a recommended option. Never mark it done.
 
-**Checkpoint after every step** ([Checkpoints](../GLOBAL.md#checkpoints)):
+**Checkpoint after every unit** and before stopping ([Checkpoints](../PLAYBOOK.md#checkpoints)); the next session may be another tool:
 1. Update the unit's status in `tracker.md`.
 2. Tick the unit in the plan's **Progress** only after its Verify proof passed. A checked plan is not a PASS.
-3. Rewrite the plan's **Resume** line (`U2 — step 3b next; implementer done, verifier failed AC-F3-4`).
+3. Update the plan's **Resume** line (`U3 next; U2 done, AC-F3-4 proven`).
 4. On a failed verify or fix attempt: append a row to the plan's **Errors encountered** (and the Checkpoint **Errors**): error, attempt number, resolution or "still open". Do not retry the same approach unchanged.
 5. Durable research that is not yet a decision → plan **Findings** or Checkpoint **Findings** (path or URL + one line). Verified lessons → **learn**.
 6. All units done → point the Checkpoint at Phase 4 step 1. Set `status: done` and clear the Checkpoint only after Phase 4 finishes.
 
 ### Phase 2: Execute one unit
 
-1. State the unit goal, **Covers** AC ids, files, and current step/substep.
+1. State the unit goal, **Covers** AC ids, and files, in one or two lines.
 2. Plan lists tests first → TDD: failing test → implement → test passes. Skip for trivial config-only units.
-3. Do one substep. Explain it plainly. Mark **You are here** ([Communication](../GLOBAL.md#communication)).
-4. Implement the unit's **Tests** / **Validation scenarios** when in scope.
-5. Unit complete → run the plan's **Verify** step.
+3. Edit the unit's files directly, step by step; no narration per step.
+4. Write the unit's **Tests**.
+5. Unit complete → run the plan's **Verify** step: this unit's tests, not the full suite ([Tests](../GLOBAL.md#tests)).
 6. **AC self-audit:** each covered AC and whether its Proof passed.
 7. Next unit only after verify passes.
 
@@ -93,10 +92,10 @@ Ask: **Continue next unit** | **Pause** | **Re-plan** (**plan**). [Hands-off mod
 
 All units done → in order, checkpointing after each step:
 
-1. **testing-strategy** — fill validation matrix gaps; P0 scenarios pass; add E2E/smoke for the critical path if missing.
-2. **verify** — run all spec AC **Proof** commands; VERIFIED required before any merge recommendation.
-3. **quality-gate** — lint, types, dead code, scans on the full change.
-4. **code-review** — full diff (`reviewer`); add **security-review** if high-risk.
+1. Missing P0 tests, or no smoke test on the critical path → add them (**testing-strategy**).
+2. **One full run:** the whole test suite, lint, types, build, and any AC **Proof** the suite does not cover. This one run serves **verify** and **quality-gate**; do not repeat it per skill. VERIFIED is required before any merge recommendation.
+3. The triggered reviews from Phase 1b, once, on the full diff. Fixes → re-run what they affect ([Tests](../GLOBAL.md#tests)).
+4. Dead-code and security scans if the repo has them.
 5. **documentation** — if API/behavior changed.
 6. Recommend **`/deployment`** (user invokes). List env parity or CI test gaps as blockers.
 7. **learn** (one-line lesson) or **compound** (reusable multi-step lesson).

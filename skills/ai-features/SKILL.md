@@ -68,7 +68,7 @@ Input = text after the skill name + conversation context.
 ### Phase 6: Training and fine-tuning (only if the project trains a model)
 
 1. First ask whether prompting or retrieval with a hosted model meets the eval threshold; train only when it does not, and record why in `ml.md` → **Base model**.
-2. `project_context/ml.md` missing → copy it from `../kickoff/templates/project_context/`, then fit `maturity.yml` with **maturity-gate** Phase 1. A hosted model with no training still fits the checks when the product gains an AI feature. Every dataset gets a row: source, license or consent, PII, splits, version. Unknown license or consent → stop and ask; PII → follow `security.md` before training.
+2. `project_context/` exists but `ml.md` is missing → copy it from `../kickoff/templates/project_context/`, then fit `maturity.yml` with **maturity-gate** Phase 1. A hosted model with no training still fits the checks when the product gains an AI feature. Every dataset gets a row: source, license or consent, PII, splits, version. Unknown license or consent → stop and ask; PII → follow `security.md` before training.
 3. Score the base model on the eval set first; that is the baseline. The test split is never used for tuning.
 4. One row per run in **Training runs**, with its dataset version and eval score. Release only a run that beats the baseline and passes the must-refuse and adversarial cases.
 5. Weights and adapters are versioned, outside git; **Artifacts & serving** says where they are and how to roll back. Ask before paid GPU time.

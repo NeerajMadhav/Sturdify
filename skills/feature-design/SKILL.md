@@ -17,8 +17,8 @@ Announce `Active skill: <name> — <one-line goal>`. Different skill fits → st
 ## Rules
 
 1. Spec = behavior, actors, flows, scope, acceptance criteria. File paths, APIs, code structure → **plan**.
-2. Small feature → compact spec. Ambiguous or cross-cutting → fuller sections.
-3. One question at a time; blocking question tool if available, else numbered options.
+2. **Small or medium feature → no spec file:** 3–6 acceptance criteria with Proof in `requirements.md` → **Acceptance criteria** (no `project_context/` → in the reply), then build. A spec file only when it is large, high-risk, cross-cutting, or the user asks.
+3. Ask what is missing in one round (up to 4 questions), with options and a recommended default.
 4. Smallest feature that delivers value. Defer speculative capabilities explicitly.
 5. Input empty → ask: "What new feature would you like to design? Describe the problem or capability in a sentence or two." Do not proceed without it.
 
@@ -54,7 +54,7 @@ Natural options → single-select. User vague → propose 2–3 concrete directi
 
 ### Phase 4: Write Feature Spec
 
-**Required** before handoff. **Path:** `docs/features/YYYY-MM-DD-<kebab-name>-spec.md` (create the folder if missing; today's date; 3–5 word name; repo-relative file references). `project_context/requirements.md` exists → add or update this feature's row with the spec path.
+Only when rule 2 asks for a file. **Path:** `docs/features/YYYY-MM-DD-<kebab-name>-spec.md` (create the folder if missing; today's date; 3–5 word name; repo-relative file references). `project_context/requirements.md` exists → add or update this feature's row with the spec path.
 
 Template (omit sections that add no value):
 
@@ -70,15 +70,6 @@ created: YYYY-MM-DD
 
 ## Summary
 [1–3 sentences: what this feature is and why it matters]
-
-## Task brief
-<!-- Agentic handoff shape (Template M ideas). Keep short; AC table below is still required. -->
-- **Objective:** [one sentence — what to build or change, and why if it affects approach]
-- **Context:** [what exists now — files, behavior, stack, failed attempts]
-- **Target state:** [what done looks like — binary where possible]
-- **Scope:** work only in [paths]; do not touch [forbidden paths]
-- **Constraints:** [stack, no unrequested features, naming]
-- **Action boundaries:** proceed on reversible in-scope work; stop and ask before destructive or irreversible actions
 
 ## Problem
 [What pain or opportunity this addresses]
@@ -110,14 +101,6 @@ created: YYYY-MM-DD
 ## Edge Cases & Errors
 - [Situation → expected behavior]
 
-## Agent Boundaries (Always / Ask / Never)
-
-| Tier | Rules for the implementing agent |
-|------|----------------------------------|
-| **Always** | [Must do every time — e.g. validate input, authZ, run tests] |
-| **Ask** | [Pause and confirm — e.g. breaking API change, new dependency] |
-| **Never** | [Forbidden — e.g. commit secrets, skip migrations, prod deploy without /deployment] |
-
 ## Acceptance Criteria
 
 Each criterion must be **executable** — a reviewer or agent can prove pass/fail without guessing.
@@ -137,7 +120,7 @@ Each criterion must be **executable** — a reviewer or agent can prove pass/fai
 [Relevant existing features, conventions, or constraints from Phase 2]
 ```
 
-**Quality bar** — all must hold: an outsider knows **what** to build; Task brief filled for agentic handoff; scope incl. deferred is explicit; every P0 AC has **Given/When/Then** and a **Proof** command; ≥1 error-path and ≥1 edge-case AC; Always/Ask/Never stated; open questions labeled blocking vs deferred.
+**Quality bar** — all must hold: an outsider knows **what** to build; scope incl. deferred is explicit; every P0 AC has **Given/When/Then** and a **Proof** command; ≥1 error-path and ≥1 edge-case AC; open questions labeled blocking vs deferred.
 
 ### Phase 5: Handoff
 
@@ -162,5 +145,5 @@ Confirm the path, then offer: **Refine the spec** · **architecture** · **api-d
 
 - Code or pseudo-code with real imports
 - Expanding scope beyond what the user confirmed
-- Chat-only design without the spec file
+- A spec file for a feature that five acceptance criteria describe
 - Checkbox AC without Proof commands — use the table format

@@ -10,7 +10,7 @@ Bring an in-progress project into the kit without rewriting it: draft `project_c
 
 ## Phase 0: Routing Gate
 
-Announce `Active skill: <name> — <one-line goal>`. Different skill fits → stop, name it, hand off. Outage → user runs `/incident-response`; release readiness → `/deployment`. Read [GLOBAL.md](../GLOBAL.md) (esp. **Project Stage Machine**) if not in context.
+Announce `Active skill: <name> — <one-line goal>`. Different skill fits → stop, name it, hand off. Outage → user runs `/incident-response`; release readiness → `/deployment`. Read [GLOBAL.md](../GLOBAL.md) if not in context; stages are in [PLAYBOOK.md](../PLAYBOOK.md#project-stage-machine).
 
 - No meaningful code → **kickoff**. `project_context/` filled and current → **guide**. User wants a fix or feature now → route there; adopt later.
 
@@ -18,10 +18,18 @@ Announce `Active skill: <name> — <one-line goal>`. Different skill fits → st
 
 1. Every context statement cites a repo path or says `Unknown — ask`.
 2. Never overwrite. Fill empty sections; filled section → show the change and ask.
-3. Write context files only; never change product code. Fixes go to the backlog.
+3. Write only in this project's `project_context/` (repo root) and `DESIGN.md`, never in the kit's templates; never change product code. Fixes go to the backlog.
 4. Place the project at its real stage; record skipped checks as risks; never force a restart.
 
 ## Workflow
+
+### Quick: save what is already known
+
+User chose **Quick** ([when to ask](../PLAYBOOK.md#without-project-context-files)) → do only this, then stop:
+
+1. Copy `architecture.md`, `ops.md`, `preferences.md`, `learnings.md`, `tracker.md` from `../kickoff/templates/project_context/` to `project_context/` in the repo root. Never overwrite.
+2. Fill them from what this chat already read, with file paths. Do not open more files, except the manifest or CI file for the real run and test commands. The rest stays `Unknown — ask`.
+3. Say which files were added. The Full phases below can run any time later and build on them.
 
 ### Phase 1: Set up
 

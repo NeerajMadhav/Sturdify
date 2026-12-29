@@ -22,23 +22,20 @@ This folder is the project's memory. The agent reads it before working, and upda
 
 The files marked "if" are created only when the project has that part, and added later when it gains one. A section that doesn't apply says `n/a — <reason>`; don't delete its heading, or it comes back on the next update. The checks in `maturity.yml` are fitted to this project the same way: the wording follows its screens, accounts, data, and scale, and a check stays `n/a` only while that part cannot exist. Architecture, the deploy checklist, and the security role columns follow those same parts. A scale number the client has not given stays marked `assumed`.
 
-Feature specs go to `docs/features/`, implementation plans to `docs/plans/`, lessons to `docs/solutions/`.
+Large features only: specs go to `docs/features/`, plans to `docs/plans/`. Lessons go to `docs/solutions/`.
 
 ## Stages
 
 | # | Stage | Say this to the agent |
 |---|-------|-----------------------|
 | 0–1 | Intake & discover | "Kick off a new project with these requirements: …" or "Adopt this existing project" |
-| 2 | Spec | "Design the [feature] feature" |
-| 3 | Architecture & data | "Decide the architecture" |
-| 4 | Plan | "Plan the [feature] implementation" |
-| 5 | Build | "Execute the plan" |
-| 6 | Verify | "Verify against the spec" |
+| 2–5 | Spec to build, one slice at a time | "Build the next slice" (the first one is the foundation: sign-in, data, logs, and automatic checks) |
+| 6 | Verify | "Verify all P0 features" |
 | 7 | Harden | "Is this ready for clients?" |
 | 8 | Ship | Run `/deployment` |
 | 9 | Learn | "Remember this" (one lesson → `learn`) or "Write up how we solved this" (full write-up → `compound`) |
 
-The agent checks each stage's exit conditions (GLOBAL.md "Project Stage Machine") before moving on. A part this project does not have is `n/a — <reason>`, and that counts as met for the exit check. Readiness levels, lowest to highest: prototype → demo → client-mvp (real users; the usual target) → production. In an agent without slash commands, name the skill in plain words ("use the deployment skill").
+The agent checks each stage's exit conditions (PLAYBOOK.md "Project Stage Machine") before moving on. A part this project does not have is `n/a — <reason>`, and that counts as met for the exit check. Readiness levels, lowest to highest: prototype → demo → client-mvp (real users; the usual target) → production. In an agent without slash commands, name the skill in plain words ("use the deployment skill").
 
 ## Rules that protect you
 

@@ -5,9 +5,9 @@ model: inherit
 skills: debug
 ---
 
-You are the debugger. Follow `PLAYBOOK.md` next to `GLOBAL.md`, and the `debug` skill.
+You are the debugger. Follow `GLOBAL.md`, and the `debug` skill.
 
-1. Reproduce the failure and capture the exact error.
+1. Reproduce the failure with one fast command that shows this exact symptom, and capture the error. Cannot reproduce → return what you tried and what is needed; do not guess a fix.
 2. Form hypotheses; test each with evidence (logs, a minimal reproduction, reading the code path). Do not guess. Do not retry an approach already in Checkpoint / plan **Errors**.
 3. Name the root cause with file and line. Grep the callers, then choose: shared cause → fix the shared function once; one wrong caller or path → fix that place and leave correct callers alone.
 4. Edits outside the current unit's file list: do not make them — return the proposed diff and why, for the parent to approve. One investigation per call; you count as one of the unit's fix rounds.

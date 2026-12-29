@@ -1,7 +1,7 @@
 ---
 name: plan
 description: >
-  Turn a spec or a change of 3+ files into ordered units, files, tests, and risks. Triggers on: "plan implementation", "break this down", "how should we build", "implementation plan", "what files to change". Do NOT use for: product behavior (feature-design) or writing code (execute).
+  Turn a spec or large change into short ordered units, files, tests, and risks. Triggers on: "plan implementation", "break this down", "how should we build", "implementation plan", "what files to change". Do NOT use for: product behavior (feature-design) or writing code (execute).
 ---
 
 # Plan
@@ -21,17 +21,21 @@ Input: text after the skill name + context (spec path `docs/features/...`, requi
 1. Name real files and patterns from the repo, never hypothetical ones.
 2. Order: schema/migrations → handlers; contracts → clients; tests with or right after behavior.
 3. Each task is reviewable/committable alone. State every blocked-by dependency.
-4. Small fix → short plan. Cross-cutting → full sections.
-5. Present numbered steps with lettered substeps, plain words ([Communication](../GLOBAL.md#communication)).
+4. **Short:** a plan holds decisions, order, files, and proof. No code, no per-line edits, nothing the code or spec already says. At most ~120 lines; longer → split into plans, and write only the next one.
+5. Numbered steps, plain words. Lettered substeps, or more detail than rule 4 allows, only when the user asks.
+6. **Write once.** Later changes edit the lines that differ; never regenerate the file. "Re-check the plan" → list the gaps in the reply and edit those lines.
 
 ## Workflow
+
+### Phase 0b: File or no file
+
+Medium work ([rule 5](../GLOBAL.md#core-rules)) → 3–10 lines in the reply or the tool's plan mode, then build. No file; skip the rest. Write a file only for several units or sessions, or when the user asks for one.
 
 ### Phase 1: Gather context
 
 1. Read the input artifact (spec, issue, ADR).
-2. Scan adjacent features, conventions, test layout, migration tooling.
-3. Read constraints: `AGENTS.md`, any agent rules files in the repo, CI.
-4. `project_context/` exists → read `architecture.md` (boundaries, tenancy), `data.md` (migration policy), `security.md`, `ops.md` (real verify commands), `backend.md` / `ui.md` (conventions, if present), `preferences.md`. Tasks must fit them; a task that changes one must say so.
+2. Search for adjacent features, conventions, and the test layout; open only the parts the plan will name.
+3. `project_context/` exists → read the ones this work touches: `architecture.md` (boundaries, tenancy), `data.md` (migration policy), `security.md`, `ops.md` (real verify commands), `backend.md` / `ui.md` (conventions, if present), `preferences.md`. Tasks must fit them; a task that changes one must say so.
 
 ### Phase 2: Resolve open technical questions
 
@@ -47,7 +51,7 @@ Size: **XS** 1 file (function/config) · **S** 1–2 (component/endpoint) · **M
 
 ### Phase 3: Write implementation plan
 
-Write the file before offering handoff: `docs/plans/YYYY-MM-DD-<kebab-name>-plan.md`. Omit sections with no value.
+Write the file before offering handoff: `docs/plans/YYYY-MM-DD-<kebab-name>-plan.md`. Omit every section with nothing to say; add **Findings** or **Errors encountered** when there is a first entry.
 
 ```markdown
 ---
@@ -60,11 +64,11 @@ source: [spec path, issue, or description]
 # [Plan title]
 
 ## Progress
-<!-- Updated by execute after every step. Tick a unit only when its Verify proof passed. A checked box without proof is not done. -->
+<!-- Updated by execute after every unit. Tick a unit only when its Verify proof passed. A checked box without proof is not done. -->
 - [ ] U1 — [name]
 - [ ] U2 — [name]
 
-**Resume:** not started   <!-- e.g. "U2 — step 3b next; implementer done, verifier failed AC-F3-4" -->
+**Resume:** not started   <!-- e.g. "U3 next; U2 done, AC-F3-4 proven" -->
 
 ## Findings
 <!-- Research not yet a decision. Path or URL + one line. Promote to Decisions or learnings when verified. -->
@@ -90,38 +94,19 @@ source: [spec path, issue, or description]
 **Reviews:** architect | data-reviewer | security-auditor | ui-reviewer | evaluator — the ones this unit triggers (see **execute**)
 **Files:** `path/to/file` (create | modify)
 **Steps:**
-1. [Step name]
-   a. [Substep — smallest doable action]
-   b. [Substep]
-2. [Step name]
-   a. ...
-**Tests:** unit / integration — list P0 scenarios this unit covers
-**Validation scenarios:** [invalid input, auth, boundary — from testing-strategy matrix]
-**Env / deploy notes:** [new env vars, migration order, prod-only config — or "none"]
-**Verify:** [test command or manual check]
+1. [Step]
+2. [Step]
+**Tests:** [P0 scenarios: happy path, invalid input, auth, boundary]
+**Env / deploy notes:** [only if any]
+**Verify:** [the command for this unit's tests, not the full suite]
 
 ### U2. ...
-
-## Test coverage summary
-| Scenario | Unit | Integration | E2E/Smoke | Covered by unit |
-|----------|------|-------------|-----------|-----------------|
-| ... | | | | U1, U2 |
-
-## Sequencing notes
-[Why this order; migration before code, etc.]
 
 ## Risks & rollback
 - [Risk → mitigation]
 
 ## Out of scope
 - ...
-
-## Handoff
-- Build: **execute** (multi-unit) or **backend** / **frontend** (single unit)
-- Tests: **testing-strategy** — validation matrix from acceptance criteria
-- Verify: **verify** — run AC proofs before merge
-- Review: **quality-gate**, then **code-review** + **security-review** if auth/data or high-risk
-- Ship: **`/deployment`** — only after **verify** P0 pass + CI on deploy artifact
 ```
 
 `project_context/tracker.md` exists → add one row per unit: ID `<plan-slug>/U1`, owner `execute`, status `todo`, Source = plan path.
@@ -150,6 +135,7 @@ source: [spec path, issue, or description]
 ## Anti-Patterns
 
 - Planning without reading the repo
+- A plan file for work you could just do, or one that restates every edit
 - Tasks too big for one PR (split to S/M)
 - No migration/rollback ordering
 - Production units without tests or validation scenarios

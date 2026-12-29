@@ -16,6 +16,8 @@ Maintain `project_context/preferences.md` (how the user wants work done) and `pr
 
 Input: text after the skill name + context.
 
+No `project_context/` → apply the preference or lesson now, say it in one line, and save it in this tool's own memory if it has one. Do not create the folder; [ask once](../PLAYBOOK.md#without-project-context-files).
+
 ## Rules
 
 1. One sentence per entry: what to do or avoid, and when.

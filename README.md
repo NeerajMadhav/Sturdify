@@ -87,27 +87,39 @@ With `--global` the same pieces go to your home folder instead, and no project f
 
 **Stages** (tracked in `project_context/maturity.yml`): intake → discover → spec → architecture & data → plan → build → verify → harden → ship → learn. Each stage has an exit check; `guide` tells you where you are.
 
-**Build loop per plan unit** (`execute`):
+**From idea to MVP:** decide once, then build a thin foundation first (sign-in, data, validation, logs, backups, automatic checks), then one must-have feature at a time, then harden once. The basics that make an MVP reliable are in from the first slice, and you can try the product after every slice.
 
-1. `architect` reviews the plan when it adds a module, service, data store, integration, or AI feature
-2. `implementer` builds one unit and deletes what it replaced
-3. `verifier` proves the acceptance criteria
-4. `ui-reviewer`, `data-reviewer`, `security-auditor`, `evaluator` — in parallel, only the ones the unit needs
-5. After all units: `reviewer`, then `quality-gate`
+**Process fits the size of the work:**
 
-One fix budget for the whole unit: 3 rounds in total across `implementer` and `debugger`, then the unit is marked blocked and you're asked, with a recommendation. Progress is checkpointed after every step, so an interrupted session resumes where it stopped.
+| Work | What happens |
+|------|--------------|
+| Small, clear change | The agent edits the code, runs the related tests, and tells you |
+| Several files | A 3–10 line plan in the chat or your IDE's plan mode, then it edits the files |
+| Several units or sessions, or you ask for a plan | One short plan file (about 120 lines at most), your approval, then unit by unit (`execute`) |
 
-**Checkpoints for any large task**, not just plans: `project_context/tracker.md` → **Checkpoint** always shows the task in progress, its steps, what's done (with evidence), the exact next step, and blockers; plans also keep a **Progress** checklist and a **Resume** line. A new chat — or a different tool — reads it first, checks "done" against the code and `git status`, and continues. Only the main agent writes it, so parallel subagents can't overwrite each other. Ask "what next?" to see it. No subagent support → the same steps run inline. Checking agents have no file-editing tools. Those that run tests do have a shell and could write through it, so `execute` compares `git status` before and after them. If a sandbox blocks a test run they report INCONCLUSIVE and the main agent runs it — never a silent pass.
+**Large work** (`execute`): `architect` checks the plan first when it adds a module, service, data store, or AI feature. Each unit is built and proven in the main conversation. After the last unit there is one full test run and one review of the whole change; `ui-reviewer`, `data-reviewer`, `security-auditor`, and `evaluator` join only when the change touches their area. Migrations, auth, tenant data, and payments are reviewed straight away.
+
+**Tests match the change:** related tests while working; the full suite once at the end for a major change, before a merge or release, or when you ask. A fix re-runs only what it affects.
+
+One fix budget for each unit: 3 rounds in total, then it is marked blocked and you're asked, with a recommendation. Progress is saved after every unit, so an interrupted session resumes where it stopped.
+
+**No setup needed.** Without a `project_context/` folder the agent works from the code itself. After the first real piece of work it asks once whether to save what it learned: **Quick** (five short files), **Full** (stage, readiness, gap list), or **Not now**. It never creates the folder on its own. The kit's templates are blank forms shared by every project: real details go only into the copy in your project's own repo, and the validator fails if any get into a template.
+
+**Any model.** No model name is built in. Subagents use the model you picked; the agent may use a lighter one your tool offers for simple jobs, and tells you when a task deserves a stronger one. To set your own, say "always use <model> for light work".
+
+**Switch tools whenever you like.** Start in one agent and say "continue" in another: it reads the saved progress, or the uncommitted changes if there is none, and carries on.
+
+**Checkpoints for anything beyond a small change**, not just plans: `project_context/tracker.md` → **Checkpoint** always shows the task in progress, its steps, what's done (with evidence), the exact next step, and blockers; plans also keep a **Progress** checklist and a **Resume** line. A new chat — or a different tool — reads it first, checks "done" against the code and `git status`, and continues. Only the main agent writes it, so parallel subagents can't overwrite each other. Ask "what next?" to see it. No subagent support → the same steps run inline. Checking agents have no file-editing tools. Those that run tests do have a shell and could write through it, so `execute` compares `git status` before and after them. If a sandbox blocks a test run they report INCONCLUSIVE and the main agent runs it — never a silent pass.
 
 ## What the kit enforces
 
 **Product and process**
 - Wrong input is corrected with evidence, whether it comes from you, a plan, a kit file, or another agent
 - Facts outside the repo that can change are looked up on the web, with sources; costly decisions get a deeper look (`PLAYBOOK.md` Part 4)
-- Requirements, users, and architecture are written down before code; P0/P1/Later priorities; one question at a time with a recommendation
+- Requirements, users, and architecture are written down before code; P0/P1/Later priorities; questions grouped into at most two rounds, each with a recommended default
 - Traceability: feature IDs link spec → plan → tests → commits; one trace ID across the parts that exist
 - Lessons and preferences kept as one-sentence entries, compacted at 350 lines with an archive (`learn`)
-- One knowledge map in `GLOBAL.md`: where each kind of fact lives
+- One knowledge map in `PLAYBOOK.md`: where each kind of fact lives
 
 **Code**
 - Validation at the trust boundary: the trusted side is authoritative, and a client mirrors it when one exists; responses use explicit output types
@@ -163,11 +175,11 @@ On managed Windows machines, Microsoft Defender's attack-surface-reduction rule 
 
 With SkillSpector 2.13.9, kit skills report 24 known findings (2 HIGH, 22 MEDIUM, none CRITICAL), all reviewed: anti-pattern lines like "…without approval", a security checklist naming "access tokens", the "update skills" trigger, unpinned `npx` in docs (deliberate: latest version plus the skills CLI audit), and no `allowed-tools` frontmatter. Agents and the git guard scan SAFE. Triage only new ones.
 
-The validator checks skill frontmatter against the Agent Skills spec, that every skill appears in the `GLOBAL.md` trigger table, size budgets (`GLOBAL.md` ≤ 20 KB, skills ≤ 9 KB, descriptions ≤ 330 characters each and 11,000 in total), routing references, markdown links and anchors, subagent frontmatter, the skill-scout manifest, `maturity.yml` and its owner skills, the plugin files, and trigger-eval coverage. Run it after every edit; record what changed in `SOURCES.md`.
+The validator checks skill frontmatter against the Agent Skills spec, that every skill appears in the `PLAYBOOK.md` trigger table, size budgets (rules block ≤ 3.5 KB, `GLOBAL.md` ≤ 13 KB, `PLAYBOOK.md` ≤ 21 KB, skills ≤ 9 KB, descriptions ≤ 330 characters each and 11,000 in total), routing references, markdown links and anchors, subagent frontmatter, the skill-scout manifest, `maturity.yml` and its owner skills, the plugin files, and trigger-eval coverage. Run it after every edit; record what changed in `SOURCES.md`.
 
 | Path | Contents |
 |------|----------|
-| `skills/` | 37 skills + `GLOBAL.md` (core rules, Done loop, routing, stage machine, checkpoints, knowledge base, model routing incl. small models) + `PLAYBOOK.md` (the task steps every agent follows) |
+| `skills/` | 37 skills + `GLOBAL.md` (the core, read once: rules, context budget, tests, Done loop, code) + `PLAYBOOK.md` (lookup only: routing, checkpoints, research, subagents, stage machine, knowledge base) |
 | `agents/` | 11 subagents |
 | `skills/kickoff/templates/project_context/` | `project_context/` templates (inside a skill so global installs carry them) |
 | `templates/` | The `AGENTS.md` block and the git guard (`templates/hooks/`) |

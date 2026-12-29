@@ -36,6 +36,8 @@ Credit for these ideas goes only to the sources below. Sturdify rewrote them int
 |----------|--------|---------------------|------------------------|
 | Ponytail ("lazy senior dev") | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | MIT, Copyright (c) 2026 DietrichGebert | `skills/GLOBAL.md` **Code** / closing skipped-risk lines; `templates/AGENTS.block.md` |
 | Verification loop, continuous learning, agent roles | [affaan-m/ECC](https://github.com/affaan-m/ECC) | MIT, Copyright (c) 2026 Affaan Mustafa | `verify`, `learn`, `agents/*.md` |
+| Bug feedback loop; independent expected values and faithful fakes (`diagnosing-bugs`, `tdd`) | [mattpocock/skills](https://github.com/mattpocock/skills) | MIT, Copyright (c) 2026 Matt Pocock | `debug`, `testing-strategy`, `agents/debugger.md` |
+| Checking review comments before acting (`receiving-code-review`) | [obra/superpowers](https://github.com/obra/superpowers) | MIT, Copyright (c) 2025 Jesse Vincent | `code-review` |
 | Bounded repair loop | [DenisSergeevitch/agents-best-practices](https://github.com/DenisSergeevitch/agents-best-practices) | MIT, Copyright (c) 2026 Denis Shiryaev | `verify`, `execute` |
 | Capture only verified lessons (`ce-compound`) | [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin) | MIT, Copyright (c) 2025 Every | `learn`, `compound` |
 | Requirements and architecture before code | [bmad-code-org/BMAD-METHOD](https://github.com/bmad-code-org/BMAD-METHOD) | MIT, Copyright (c) 2025 BMad Code, LLC (BMad™ / BMad Method™ trademarks stay with BMad Code, LLC; not used as Sturdify's product name) | `kickoff` |

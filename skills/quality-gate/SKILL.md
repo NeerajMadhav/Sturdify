@@ -52,7 +52,7 @@ CI missing or partial → one workflow that runs the `ops.md` commands on every 
 
 ### Phase 3: Run
 
-Run every check on the changed scope, then the full repo before merge. Capture decisive output lines. Never report PASS without running the commands.
+Run every check on the changed scope ([Tests](../GLOBAL.md#tests)); the full repo once, before merge or for a major change. Already run in this session on the same code → reuse the result. Capture decisive output lines. Never report PASS without running the commands.
 
 ### Phase 4: Fix loop
 

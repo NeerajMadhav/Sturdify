@@ -11,7 +11,7 @@ Score the project against cumulative readiness levels with **evidence**; list wh
 ## Phase 0: Routing Gate
 
 1. Announce `Active skill: <name> — <one-line goal>`.
-2. Another skill fits → stop, name it, hand off. No `project_context/maturity.yml` → **adopt** (existing code) or **kickoff** (new).
+2. Another skill fits → stop, name it, hand off. No `project_context/maturity.yml` → score in the reply against `../kickoff/templates/project_context/maturity.yml`, writing no files; offer **adopt** (existing code) or **kickoff** (new) to keep the score.
 3. Production outage → user runs `/incident-response`. Release readiness → `/deployment`. User wants to ship now → score first, then tell them to run `/deployment`.
 
 Input = text after the skill name + conversation context.
@@ -45,7 +45,7 @@ Then set `checks_fitted: true` and read the fitted `checks` list. It is the sour
 
 ### Phase 2: Evaluate each check
 
-For levels up to and including `target_level`:
+For levels up to and including `target_level`. **Re-scoring:** only checks that are `fail` or `unknown`, and `pass` checks whose code or settings changed since `last_assessed`; the full list before the first real users and before a release. One command or CI run can be the evidence for several checks; do not run it once per check.
 
 1. Find evidence: read code, configs, CI files, tests; run safe read-only or test commands from `ops.md`. Never run destructive commands, migrations, or anything against production.
 2. Set `status`: `pass` | `fail` | `unknown` | `n/a`. Fill `evidence` with the path or command plus the decisive result. High-risk → user sign-off first.

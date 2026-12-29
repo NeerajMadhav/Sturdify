@@ -32,7 +32,9 @@ Announce `Active skill: <name> — <one-line goal>`. Different skill fits → st
 
 ### Phase 2: Reproduce & Trace
 
-1. Reproduce (run test, trigger error, follow steps).
+1. **Get one command that shows the bug** before forming a theory: a test, a request to the running app, a script, or a browser step. It checks the exact symptom the user described, gives the same answer each run, and takes seconds. Run it and see it fail. Then cut inputs and steps while it still fails.
+   - **Comes and goes** → make it fail more often (repeat only this trigger, run copies in parallel, tighten the timing) until a fix can be told from luck. Note the failure rate before and after.
+   - **Cannot reproduce** → say so and list what was tried. Ask for one thing that would help: access, a log or recording with secrets removed, or permission to add temporary logging. No fix on a guess.
 2. Check environment: branch, deps, env vars, stale build artifacts.
 3. Trace backward from symptom to where state first became invalid.
 4. Recent changes: `git log --oneline -10 -- <file>`
@@ -49,7 +51,7 @@ Announce `Active skill: <name> — <one-line goal>`. Different skill fits → st
 
 1. Failing test first (or existing one).
 2. Choose the fix from the cause. Shared cause → one fix in the shared code. One wrong caller or path → fix that place only. Then update every caller, test, and fixture the fix breaks. Do not change unrelated code.
-3. Test passes; run the related suite.
+3. Test passes and the Phase 2 command no longer shows the bug; run the related tests.
 4. Self-review the diff.
 5. On each failed attempt: append Error | Attempt | Resolution to the Checkpoint **Errors** (and the plan's **Errors encountered** when a plan is active). Do not retry the same approach unchanged.
 
@@ -83,5 +85,6 @@ Announce `Active skill: <name> — <one-line goal>`. Different skill fits → st
 - "Quick fix for now, investigate later"
 - Changing multiple things to see if it helps
 - Stopping at the first suspicious function
+- Reading code to build a theory before the bug has been seen to fail
 - Patching one caller when every caller shares the cause
 - Changing a shared function when only one caller is wrong

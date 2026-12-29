@@ -90,6 +90,8 @@ Reading code misses what the deployed config does. Send real requests and record
 - [ ] Built frontend bundle contains no secret keys (service-role, private API, signing)
 - No running app → mark these `unverified` in the verdict; never `Pass`.
 
+**Fixing findings:** follow the list rule ([rule 5](../GLOBAL.md#core-rules)): critical and high first, in batches, each with its own test. New findings go on the list, not into the current batch, unless critical.
+
 **Fresh-context second opinion** (auth, tenant data, payments, secrets, or the user asks): a `security-auditor` given only the repo path, base branch, and diff — not this conversation. No subagents → re-review the diff alone from the top. Merge its findings into the table below; do not fix unless asked.
 
 ## Output Format

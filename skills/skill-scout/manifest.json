@@ -75,7 +75,7 @@
       "detect": { "project": [".agent"], "home": [".gemini/antigravity", ".gemini/antigravity-cli", ".gemini/antigravity-ide", ".gemini/config"], "cli": ["agy", "antigravity"] },
       "skill_dirs": { "project": [], "global": [".gemini/config/skills"] },
       "rules": { "project": [], "global": [{ "path": ".gemini/GEMINI.md" }] },
-      "subagents": { "format": "antigravity", "dir": ".agents/agents", "global_dir": ".gemini/config/agents", "models": { "haiku": "flash" } },
+      "subagents": { "format": "antigravity", "dir": ".agents/agents", "global_dir": ".gemini/config/agents" },
       "hooks": { "format": "antigravity", "dir": ".agents", "global_dir": ".gemini/config" }
     },
     {

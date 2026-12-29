@@ -161,7 +161,7 @@ describe("installer", { concurrency: 4 }, () => {
     const args = ["--target", project, "--tools", "claude", "--skip-external"];
     assert.match((await run(...args)).out, /is linked to AGENTS\.md/);
     await run(...args);
-    assert.match(read(project, "AGENTS.md"), /# Mine[\s\S]*Core Rules/);
+    assert.match(read(project, "AGENTS.md"), /# Mine[\s\S]*Sturdify is installed/);
     const other = sandbox(t);
     put(other.project, { "CLAUDE.md": "AGENTS.md", ".claude/skills": "../.agents/skills" });
     const r = await other.run("--target", other.project, "--tools", "claude", "--skip-external");
@@ -175,7 +175,7 @@ describe("installer", { concurrency: 4 }, () => {
     const utf16 = Buffer.from("\uFEFF# Mine é\n", "utf16le");
     writeFileSync(join(project, "AGENTS.md"), utf16);
     await run("--target", project, "--tools", "codex", "--skip-external");
-    assert.match(readFileSync(join(project, "AGENTS.md"), "utf16le"), /# Mine é[\s\S]*Core Rules/);
+    assert.match(readFileSync(join(project, "AGENTS.md"), "utf16le"), /# Mine é[\s\S]*Sturdify is installed/);
     await run("--target", project, "--uninstall");
     assert.deepEqual(readFileSync(join(project, "AGENTS.md")), utf16);
     put(home, { ".claude/settings.json": '\uFEFF{"theme":"x"}' });
@@ -226,7 +226,7 @@ describe("installer", { concurrency: 4 }, () => {
     assert.match(read(project, ".github/agents/reviewer.agent.md"), /tools: \["Read", "Grep", "Glob", "Bash"/);
     assert.match(read(project, ".opencode/agents/planner.md"), /mode: subagent\npermission:\n {2}edit: deny\n {2}bash: deny\n---/);
     assert.match(read(project, ".gemini/agents/explorer.md"), /tools: \[read_file, read_many_files, grep_search, glob, list_directory\]/);
-    assert.match(read(project, ".agents/agents/explorer.md"), /model: flash/);
+    assert.match(read(project, ".agents/agents/explorer.md"), /model: inherit/);
     assert.match(read(project, "GEMINI.md"), /@AGENTS\.md/);
     assert.ok(json(project, ".agents/hooks.json")["sturdify-git-guard"].PreToolUse);
     for (const d of [".trae", ".continue"]) assert.ok(existsSync(join(project, d, "skills/debug/SKILL.md")));

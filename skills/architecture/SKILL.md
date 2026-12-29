@@ -71,7 +71,7 @@ Present 2–3 options, each with: description, pros/cons, operational cost (depl
 3. One review subagent sees the answers anonymized and shuffled (A/B/C): strongest and why, biggest blind spot, what all missed.
 4. Synthesize: where they agree, where they clash (keep both sides), blind spots the review caught, one recommendation (may side with the minority), the first step. Differs from your recommendation → show both and let the user decide. Feed it into the ADR's Consequences and Alternatives considered.
 
-Small or fast main model → run the lenses one at a time ([GLOBAL](../GLOBAL.md#subagents-and-models)). No subagents available → say so, run the lenses inline, and label the result single-agent.
+Small or fast main model → run the lenses one at a time ([PLAYBOOK](../PLAYBOOK.md#part-5-subagents-and-models)). No subagents available → say so, run the lenses inline, and label the result single-agent.
 
 ### Phase 3: Decision Record
 
@@ -103,7 +103,7 @@ Durable decision → save to `docs/architecture/YYYY-MM-DD-<slug>.md`.
 If `project_context/architecture.md` exists:
 1. Update touched sections (Shape, Components, Extension points, Scale rung, Data & control flow, Tenancy model, Auth model, AI features, Integrations); replace any `Draft — confirm in architecture` marker.
 2. Add to **Decisions**: `YYYY-MM-DD — decision — link to ADR`.
-3. This skill's part of the stage 3 exit: Components (with module boundaries) filled. Tenancy model, Auth model, and AI features are filled, or `n/a — <reason>` when that part does not exist. The full exit also needs `security.md` and, if the product stores data, `data.md` ([Stage Machine](../GLOBAL.md#project-stage-machine)).
+3. This skill's part of the stage 3 exit: Components (with module boundaries) filled. Tenancy model, Auth model, and AI features are filled, or `n/a — <reason>` when that part does not exist. The full exit also needs `security.md` and, if the product stores data, `data.md` ([Stage Machine](../PLAYBOOK.md#project-stage-machine)).
 
 ## Cross-Skill Routing
 

@@ -29,7 +29,7 @@ Target = text after the skill name + conversation context.
 ### Phase 1: Locate patterns
 
 1. Find similar endpoints/services; note their auth, validation, error handling, and tests to extend.
-2. Read `project_context/architecture.md` (tenancy, auth model), `backend.md` (API conventions, jobs, caching, rate limits), `data.md`, `preferences.md`. This work adds a server or API and `backend.md` is missing → copy `../kickoff/templates/project_context/backend.md`, then fit `maturity.yml` with **maturity-gate** Phase 1. New job, cache, or rate limit → add its row to `backend.md`.
+2. Read `project_context/architecture.md` (tenancy, auth model), `backend.md` (API conventions, jobs, caching, rate limits), `data.md`, `preferences.md`. This work adds a server or API and `project_context/` exists but `backend.md` is missing → copy `../kickoff/templates/project_context/backend.md`, then fit `maturity.yml` with **maturity-gate** Phase 1. New job, cache, or rate limit → add its row to `backend.md`.
 3. Apply installed skills: **api-and-interface-design** (new/changed contracts), **supabase** (Supabase projects), **security-and-hardening** (auth, input, secrets), **supabase-postgres-best-practices** (any Postgres schema, query, RLS).
 
 ### Phase 2: Implement or review

@@ -1,183 +1,69 @@
 # Global Rules
 
-Apply to every skill and every agent task, in any agent and with any model. Tool names here are examples: use what your agent offers for the same job. No skill support → open `<name>/SKILL.md` next to this file yourself. Rules are numbered and literal: follow them as written. When a rule needs a judgment you cannot make, ask (rule 12) or report `BLOCKED`. Follow [PLAYBOOK.md](PLAYBOOK.md); this file wins on conflict.
+The core for every task, in any agent and with any model. Read it once per session, then the one skill that fits. [PLAYBOOK.md](PLAYBOOK.md) is a lookup file: open only the part a rule links to. This file wins on conflict. No skill support → open `<name>/SKILL.md` next to this file. A judgment you cannot make → ask (rule 12) or report `BLOCKED`.
 
 ## Core Rules
 
-1. **Announce:** `Active skill: <name> — <goal>` before working.
+1. **Announce:** `Active skill: <name> — <goal>` when a skill is used.
 2. **Wrong skill → stop** and name the right one. Production outage → user runs `/incident-response`. Release → user runs `/deployment`. Do not substitute for these two.
-3. **Read first.** Read the code and trace the real flow before changing anything. Find the root cause before fixing; if several causes fit, rank them by likelihood and test the top one first. Never invent APIs, files, or facts — say "I don't know".
+3. **Read what the change touches,** then act ([Context budget](#context-budget)). Trace the real flow and find the root cause before fixing; several causes fit → test the likeliest first. Never invent APIs, files, or facts — say "I don't know".
 4. **Smallest complete diff.** Reuse existing code, stdlib, or installed deps first. No new files, deps, or abstractions unless needed.
-5. **Size the process to the task.** Bug fix, refactor, tests, or 1–2 files → no spec or plan file; a numbered list in the reply is enough. New feature or 3+ files → plan first (`plan` skill or an existing `docs/plans/` file). Do one step at a time.
+5. **Size the process to the task.** Never write a file that describes edits you could make now: edit the code.
+   - **Small** (clear, 1–2 files, or one mechanical edit across many): do it.
+   - **Medium** (a feature or several files): a plan of 3–10 lines in the reply or the tool's plan mode (files, order, proof), then edit. Wait for approval only when it is high-risk, costly to undo, or the request is open to more than one reading.
+   - **Large** (several units or sessions, or the user asks for a written plan): one short plan file (**plan**), approval, then **execute**.
+   - **A list of fixes** ("fix all the issues"): agree the list first from what is already known, worst first. Work in batches of 3–5 related items: fix, prove, one-line progress note, next batch. Found something new → add it to the list under **Next**; fix it now only if it is critical or shares the root cause. Do not go hunting for more.
 6. **Fail loudly.** Never swallow errors or add silent fallbacks. Keep unrequested behavior unchanged.
 7. **Trust boundaries:** validate every input at the trust boundary; mirror it in a client when one exists; authorize there, deny by default; no secrets in code or logs.
-8. **Evidence:** label claims [Certain] (direct evidence) / [Likely] (strong inference) / [Guessing]. Never say "verified" unless you ran the proof. **Research the web** when the answer depends on something outside the repo that can change or that you are unsure of: versions, APIs, prices, limits, laws, security advisories, an unknown error. Primary sources first, cite URL and date; a decision that is costly to undo gets a deep dive ([how](PLAYBOOK.md#part-4-research)). No web tool → say so and mark [Guessing].
-9. **Advise.** Lead with the conclusion and risks. Show Before/After for every behavior change, with a short concrete example when it is hard to picture. Disagree with a reason and an alternative: "I disagree because … Instead … The risk is …". Never agree by default or invent objections.
-   **Correct what is wrong, whoever said it:** the user, a spec or plan, `project_context/`, a kit rule, a code comment, a subagent, a tool result, or you earlier. Say what is wrong, show the evidence (`file:line`, command output, or URL), and give the correct version. The user's premise → correct it before acting; wait for them only if it changes what gets built. An internal source → fix it where it lives, or report it if it is outside the task. No evidence → say you doubt it, not that it is wrong.
+8. **Evidence:** label uncertain claims [Likely] or [Guessing]. Never say "verified" unless you ran the proof. **Research the web** only when the answer depends on something outside the repo that can change or that you are unsure of (versions, APIs, prices, laws, advisories, an unknown error): one primary source, cite URL and date; costly to undo → [deep dive](PLAYBOOK.md#part-4-research).
+9. **Advise, and correct what is wrong, whoever said it:** the user, a plan, `project_context/`, a kit rule, a subagent, a tool, or you earlier. Say what is wrong, the evidence (`file:line`, output, URL), and the right version. The user's premise → correct it before acting; wait only if it changes what gets built. Internal source → fix it where it lives, or report it if outside the task. No evidence → say you doubt it. Never agree by default or invent objections.
 10. **Never** commit, push, deploy, or delete config files unless the user asks; a commit request is not a push request. Commit as the user: the repo's existing `git config user.name` / `user.email`; never pass `--author` or `-c user.*`, edit git config, or add AI `Co-authored-by` / "Generated with" trailers unless asked. No git identity set → stop and ask.
-11. **Checkpoint** any 3+ step task after every step; finish unfinished work before new work ([Checkpoints](#checkpoints)).
-12. **Clarity before action.** Messy or partial request (typos, mixed asks, gaps) → restate it as numbered asks with goal, scope, and assumptions; fill gaps from the code, `project_context/`, and preferences first. Clear or trivial → proceed. Stop and wait for the user only when a decision needs them: a gap that still changes what gets built, plan approval before code, after each plan unit, stuck after retries, high-risk sign-off, or an irreversible action (fewer stops: [hands-off mode](PLAYBOOK.md#hands-off-mode)). One question, concrete options, the recommended one marked with why. Apply the answer, then continue.
-13. **Route automatically** with the [trigger table](#trigger-disambiguation); stack needs a missing skill → **skill-scout**.
+11. **Checkpoint: the user may switch tools or chats at any time,** and the next one sees only files. Medium or large work with `project_context/` → put the short plan in the tracker **Checkpoint** when you start, and update it after each unit, before a risky action, and before stopping ([how](PLAYBOOK.md#checkpoints)). Continuing → Checkpoint first, then `git status` and the diff; never start over. Finish unfinished work before new work.
+12. **Clarity before action.** Messy or partial request → restate it as numbered asks with assumptions; fill gaps from the code, `project_context/`, and preferences. Clear → proceed. Stop for the user only when a decision needs them: a gap that changes what gets built, approval where rule 5 asks for it, after each unit of a written plan, stuck after retries, high-risk sign-off, or an irreversible action (fewer stops: [hands-off mode](PLAYBOOK.md#hands-off-mode)). One question, concrete options, the recommended one marked with why.
+13. **Route by skill description;** two fit → [routing table](PLAYBOOK.md#routing). Stack needs a missing skill → **skill-scout**.
 14. **Learn:** user states or corrects a preference, or a lesson is verified → **learn**, one sentence.
-15. **Done means proven:** finish every task with the [Done loop](#done-loop).
+15. **Done means proven:** finish with the [Done loop](#done-loop).
+
+## Context budget
+
+Every token read or written is paid for again on each later step. Spend it on the change.
+
+- **Use what this tool has** before writing scripts or files: code search or index, go-to-definition, live lint and type diagnostics, plan mode, todo list, diff view, subagents. Look at the tools you were given; never assume one from another product. Missing → the shell, or the reply.
+- **Search, then open the matching part.** No whole large files, lockfiles, generated or build output. Do not re-read a file already read in this chat unless it changed or was compacted away.
+- **Start editing once you can name the files and the reason.** About 10 look-ups without that → state what is missing, then ask or narrow; do not keep surveying.
+- **`project_context/`:** `preferences.md` once; search `learnings.md` for the area you touch; `tracker.md` when continuing work; any other file only when the task touches its topic ([map](PLAYBOOK.md#knowledge-base)). It lives in the project's repo root; the kit's `templates/` are blank forms: copy, never write in them. No such folder → [work without it and ask once](PLAYBOOK.md#without-project-context-files).
+- **Limit output:** quiet flags, failures only, last lines. Long output → a file, then search it. Screenshots: only the changed screen, scaled down.
+- **Edit in place.** Change the lines that differ, in code and in plans; never rewrite or paste back a whole file. Say things once.
+- **Subagents start cold** and re-read everything. Use one only when its reading would flood your context, for independent work, or for a fresh-eyes review that a rule asks for ([roster](PLAYBOOK.md#part-5-subagents-and-models)). Otherwise do it inline.
+- **Model:** match it to the difficulty, from the models this tool offers ([how](PLAYBOOK.md#choosing-a-model)). Never assume a model name.
+- Unrelated new task in a long chat → suggest a new one.
+
+## Tests
+
+Run what the change can break, not everything every time.
+
+1. **While working:** only the tests for the changed code: one file or name pattern, or the runner's related/affected mode (`vitest related <files>`, `jest --findRelatedTests <files>`, `pytest <path> -k <name>`, `go test ./<pkg>`, the monorepo tool's affected command). Type-check and lint the touched scope.
+2. **Full suite once, at the end, not per batch,** when the change is major: shared code used by several modules, dependencies, build or config, schema, auth or money, or many files; and before a merge or release, or when the user asks. Small isolated change → related tests are the proof; say the full suite was not run. A second database or platform → once, in that same final run. Timing or flaky bug → repeat only its own tests.
+3. **After a fix:** re-run the failed check and what the fix can affect. To prove a new test catches the bug, run only that test on the old code, once. A `PASS` whose code has not changed since stands; do not run it again.
+4. Text, comment, or docs only → no test run.
+5. No test covers the change → add one for new logic ([Code](#code)), or prove it by running it.
 
 ## Done loop
 
-Every task, every model. A task is done only when its proof passes.
+A task is done only when its proof passes.
 
-1. Turn the request into checks: what must be true + how to prove it (test, command, file read, screenshot; numbers → [trace to source](verify/SKILL.md#rules)).
-2. Run every check. Quote the decisive output line.
-3. Re-read the user's request word by word. Several requests → number them; each gets a check; unfinished ones go under **Pending**. Any item not covered → add a check.
-4. Any FAIL or gap → fix the root cause, then re-run **all** checks, not only the failed one.
-5. Stop at the first of:
-   - all PASS → `VERIFIED`
-   - same failure twice in a row → **debug** (or `debugger`) once; still failing → `BLOCKED`
-   - 3 fix rounds used (counted across every agent on the task) → `BLOCKED`
-6. `BLOCKED` → mark it in `tracker.md` and ask the user, with the evidence and a recommended next step. Never weaken a test, threshold, or acceptance criterion to pass.
-7. End with this table (required):
+1. Turn the request into checks: what must be true + how to prove it (test, command, file read, a look at the changed screen; numbers → [trace to source](verify/SKILL.md#rules)). Several asks → each gets a check.
+2. Run them once, at the scope [Tests](#tests) gives. Keep the decisive output line.
+3. FAIL or gap → fix the root cause, re-run per Tests rule 3.
+4. Stop at the first of: all PASS → `VERIFIED` · same failure twice → **debug** once, still failing → `BLOCKED` · 3 fix rounds used (across every agent) → `BLOCKED`.
+5. `BLOCKED` → ask the user, with the evidence and a recommended next step. Never weaken a test, threshold, or acceptance criterion to pass.
+6. Report. Small change: one or two sentences with the proof. Otherwise this table:
 
 | Check | Proof run | Result | Evidence |
 |-------|-----------|--------|----------|
 | Login rejects a wrong password | `npm test auth.spec.ts` | PASS | `12 passed` |
 
-Per check: `PASS`, `FAIL`, or `INCONCLUSIVE (why it could not run)`. Per task: `VERIFIED` (all PASS), `NOT VERIFIED` (any FAIL or INCONCLUSIVE), or `BLOCKED` (budget used; user decision needed). `PASS` needs a proof run in this session; `INCONCLUSIVE` never counts as done.
-
-**Self-check before replying** — answer each yes, or fix it:
-root cause addressed · wrong inputs corrected with evidence · every request item has a check · related tests re-run (nothing unrelated broke) · claims labeled · risks and Before/After stated.
-
-## Routing
-
-### Phase 0: Routing Gate (every skill)
-
-1. Classify intent with the trigger table.
-2. Wrong skill → stop, name the right one (`/command` if manual-only), pass what is known.
-3. Right skill → announce it (rule 1).
-4. Users affected in production → `/incident-response`. Release readiness → `/deployment`.
-
-Kit skills own the workflow and the gates. External skills from **skill-scout** (e.g. `security-and-hardening`) are checklists used *inside* the active kit skill. Plugin commands (`/ce-*`) are optional, never the primary route.
-
-### Trigger Disambiguation
-
-| User signal | Choose | Not |
-|-------------|--------|-----|
-| Production down, users affected, urgent live issue | `/incident-response` | `debug` |
-| "What next" / "where are we" / status, `project_context/` present | `guide` | `plan`, `adopt` |
-| New project from requirements, empty repo | `kickoff` | `brainstorm`, `feature-design` |
-| Existing repo without `project_context/`, "use the kit here" | `adopt` | `explore`, `tech-debt` |
-| "Production ready?", prototype or MVP, readiness score | `maturity-gate` | `/deployment`, `code-review` |
-| Run checks, lint, coding standards, SonarQube, Semgrep | `quality-gate` | `verify`, `code-review` |
-| Find, get, or update skills, new framework detected | `skill-scout` | — |
-| "Remember this", "I prefer", user corrects the agent | `learn` | `compound` |
-| How the codebase works, where X is handled, onboarding | `explore` | `architecture`, `documentation` |
-| Commit, PR description, branches, merge conflict, split into PRs, get a PR merge-ready | `git-workflow` | `code-review` |
-| Upgrade or bump a dependency, CVE in a package | `dependency-upgrade` | `tech-debt`, `security-review` |
-| Local error, stack trace, failing test | `debug` | `code-review` |
-| Review a diff or PR | `code-review` | `debug` |
-| Explore options, not sure where to start | `brainstorm` | `feature-design` |
-| New feature: **what** to build, acceptance criteria | `feature-design` | `plan`, `improvement` |
-| **How** to build: tasks, files, order | `plan` | `feature-design` |
-| Work through a plan | `execute` | ad-hoc multi-file edits |
-| Polish a working feature (UX/DX) | `improvement` | `feature-design`, `refactor` |
-| Clean up **one** file or module | `refactor` | `tech-debt` |
-| Code health **repo-wide** | `tech-debt` | `refactor` |
-| Unused files, exports, deps; stale flags | `dead-code` | `refactor`, `dependency-upgrade` |
-| System structure, X vs Y technology, council / pressure-test a decision | `architecture` | `refactor` |
-| API contract, REST shape, versioning | `api-design` | `backend` |
-| Implement endpoint, handler, service, job | `backend` | `api-design` |
-| Migration, schema, add column | `db-schema` | `backend` |
-| Measured slowness | `performance` | premature `refactor` |
-| Component, UI, styling, layout | `frontend` | `backend` |
-| Accessibility, WCAG, keyboard, ARIA | `accessibility` | `frontend` styling |
-| Logging, metrics, tracing | `observability` | `performance` |
-| Product calls an LLM: prompts, RAG, evals, AI guardrails | `ai-features` | `backend` alone |
-| README, API docs, changelog | `documentation` | `compound` |
-| Connect services, webhooks, cross-system contract | `integration` | `api-design` alone |
-| What to test, coverage plan | `testing-strategy` | `debug` |
-| Prove it works, check against spec | `verify` | `code-review` |
-| Auth, secrets, vulnerabilities | `security-review` | `code-review` |
-| Deploy checklist, release | `/deployment` | `plan` |
-| Multi-step write-up after a non-trivial fix | `compound` | `learn` |
-| High-risk PR (auth, migrations, large feature) | `code-review` + `security-review` | `code-review` alone |
-
-Two skills still fit → choose the one for the primary blocker, then hand off.
-
-**Handoff format:** `Handoff → <skill>. Decided: … Open: … Artifacts: <paths>.`
-
-**Manual-only:** `incident-response` and `deployment` have `disable-model-invocation: true`. Codex reads `agents/openai.yaml` instead. Anywhere else, rule 2 applies: run them only when the user names them.
-
-## Project Stage Machine
-
-Kit projects (with `project_context/`). Current stage: `project_context/maturity.yml`. Never skip an exit check; if the user insists, record it in `skipped_checks`.
-
-| # | Stage | Skills | Exit check |
-|---|-------|--------|------------|
-| 0 | Intake | `kickoff` or `adopt`, then `skill-scout` | `project_context/` exists; raw input saved, or adopt drafted requirements |
-| 1 | Discover | `kickoff`, `brainstorm` | `product.md`: users, problem, non-goals, success metrics |
-| 2 | Spec | `feature-design` | `requirements.md` prioritized; every P0 feature has a spec with Proof lines |
-| 3 | Architecture & data | `architecture`, `db-schema`, `api-design`, `security-review`, `ai-features` | `architecture.md` and `security.md` filled, with boundaries; data, tenancy, auth, AI only if that part exists |
-| 4 | Plan | `plan` | A plan per feature; units in `tracker.md` |
-| 5 | Build | `execute`, `backend`, `frontend` | Tracker units done |
-| 6 | Verify | `verify`, `quality-gate`, `testing-strategy`, `code-review` | P0 proofs and quality gate pass; evals if the product calls a model |
-| 7 | Harden | `maturity-gate`, `security-review`, `observability` | Target maturity level reached |
-| 8 | Ship | `/deployment` | A **Go** line for this release in `ops.md` → Release log |
-| 9 | Learn | `learn`, `compound` | Verified lessons captured |
-
-**Lifecycles** (`guide` shows the next step):
-
-- Feature: feature-design → architecture / api-design / db-schema / ai-features (if new decisions) → plan → execute → testing-strategy → verify → quality-gate → code-review (+ security-review if high-risk) → git-workflow → documentation → `/deployment` → learn
-- Bug: debug → testing-strategy → verify → quality-gate → code-review → `/deployment` → learn
-- Incident: `/incident-response` → debug → plan (if large) → execute → verify → code-review → `/deployment` → compound
-- Cleanup: improvement / tech-debt / dead-code → plan or refactor → verify → quality-gate → code-review
-- Harden: maturity-gate → owner skill per failed check → maturity-gate
-
-Never recommend merge or deploy before P0 proofs pass and quality-gate passes. Recommend `/verify`, `/quality-gate`, and `/deployment` by name.
-
-## Traceability
-
-- Requirement → code: feature ID `F-3` in the spec, plan units `U2 (F-3)`, test names `AC-F3-2`, and the commit message.
-- Request → everything it touched: one trace ID across the parts that exist, and error reports (**observability**).
-- Change → who and when: audit log for admin and data-changing actions; decisions in `architecture.md` → Decisions or an ADR.
-
-## Checkpoints
-
-Large work must survive interruption, a new chat, or a tool switch. Applies to every skill.
-
-- **When:** any task of 3+ steps.
-- **Where:** plan work → plan **Progress** / **Resume**; tracker **Checkpoint** points at the plan. Other work → tracker **Checkpoint** (add at top if missing). No `project_context/` → `## Progress` on the plan; no file → Done / Next in the reply.
-- **What:** task, skill, steps, **Done** (with proof; checked plan ≠ PASS), **Next**, **Blocked**, decisions, **Findings**, **Errors** (error|attempt|resolution).
-- **Write:** before step 1, after every step, before risky actions, before stopping.
-- **Resume:** read first; confirm **Done** against code and `git status`; continue from **Next**. Do not retry an approach already in **Errors**.
-- **Close:** final evidence, then `Task: none`.
-- **Who:** only the main agent writes it. Subagents return Done / Next.
-- Mirror the tool todo list when present; the file survives the session.
-
-## Knowledge base
-
-Write each fact in one place; link to it elsewhere. A wrong fact is corrected where it lives (**learn**).
-
-| Question | Look here | Kept current by |
-|----------|-----------|-----------------|
-| What, for whom, scope | `product.md`, `requirements.md` | kickoff, feature-design |
-| Why it is built this way | `architecture.md` → Decisions; `docs/architecture/` | architecture |
-| Where X is | `architecture.md` → Components; `graphify-out/` if present; code search | adopt, architecture |
-| Past problems and fixes | `learnings.md` → `docs/solutions/` | learn, compound |
-| Open research | Checkpoint / plan Findings | explore, adopt, debug |
-| Run, test, deploy, recover | `ops.md` | quality-gate, `/deployment`, incident-response |
-| In progress, done, next | `tracker.md` → Checkpoint; plan → Progress | plan, execute, any 3+ step task |
-
-Always read `preferences.md` and `learnings.md` before acting. Also read the repo's agent instruction files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, and any agent's rules folder such as `.cursor/rules/`) and its tests, logger, CI, and schema files: detect the stack every run, never assume it. Code graph (Graphify): only for ~50k+ lines or monorepos, offered by **skill-scout**.
-
-`ui.md`, `backend.md`, `data.md`, `ml.md` exist only if the project has screens, a server or API, stored data, or trains a model. Missing → that part does not exist yet; the skill that first adds it copies the file from `kickoff/templates/project_context/` (next to this file).
-
-## Subagents and models
-
-The main agent owns the plan, the tracker, the checkpoint, and the conversation; it delegates focused work. No subagent support → run the same steps inline, in the same order. Roster, model per subagent, and model fit: [PLAYBOOK.md → Part 5](PLAYBOOK.md#part-5-subagents-and-models).
-
-**Small or fast model as the main agent:**
-- Do one unit and one step at a time; no parallel subagents.
-- Follow checklists literally and use the exact output formats (Done table, verdict words).
-- Write the plan before editing; re-read it before each step.
-- Judgment you cannot make (architecture, security trade-off, ambiguous spec) → ask, or hand that step to a stronger model.
+Per check: `PASS`, `FAIL`, or `INCONCLUSIVE (why it could not run)`. Per task: `VERIFIED` (all PASS), `NOT VERIFIED`, or `BLOCKED`. `PASS` needs a proof run in this session; `INCONCLUSIVE` never counts as done.
 
 ## Code
 
@@ -217,8 +103,6 @@ Adapted from [Ponytail](https://github.com/DietrichGebert/ponytail) (MIT, © 202
 
 ## Communication
 
-- Conclusion first, then evidence, risks, and the recommendation.
-- Plain language; one idea per sentence; jargon only for technical readers.
-- 3+ step work: **Goal**, numbered **Steps**, lettered substeps, **You are here**.
-- Handoffs name paths and decided vs open. User replies stay in full sentences.
-- After the Done loop table: one-line bullets (omit empty): **Done** · **Changed** (Before → After) · **Next** · **Pending / needs you** · **Risk / skipped** · **Look here first** (what you are least sure of, and why).
+- Conclusion first, then evidence and risks. Plain, full sentences; jargon only for technical readers. Short by default.
+- Show Before → After for a behavior change.
+- After the result, one-line bullets, only those that say something new: **Changed** · **Next** · **Pending / needs you** · **Risk / skipped** · **Look here first** (what you are least sure of, and why).

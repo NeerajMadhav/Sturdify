@@ -181,13 +181,13 @@ function writeRule(file, rule, block, ledger) {
 }
 
 /** Writes the kit's subagents in one client's format and returns the folder. */
-function installAgents({ format, dir, global_dir: globalDir, models }, target, global, ledger) {
+function installAgents({ format, dir, global_dir: globalDir }, target, global, ledger) {
   const writer = AGENT_FORMATS[format];
   if (!writer) throw new Error(`manifest.json: unknown subagents format '${format}'`);
   const dst = clientPath(target, global ? globalDir ?? dir : dir, global);
   if (!usable(dst, ledger)) return dst;
   for (const f of readdirSync(join(KIT, "agents")).filter((f) => f.endsWith(".md"))) {
-    ledger.write(join(dst, f.replace(/\.md$/, writer.ext)), writer.render(readFileSync(join(KIT, "agents", f), "utf8"), models));
+    ledger.write(join(dst, f.replace(/\.md$/, writer.ext)), writer.render(readFileSync(join(KIT, "agents", f), "utf8")));
   }
   console.log(`  agents -> ${dst}`);
   return dst;

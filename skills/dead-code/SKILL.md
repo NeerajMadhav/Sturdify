@@ -54,7 +54,7 @@ Classify: **delete** (proven unused), **keep + specific ignore with reason** (dy
 ### Phase 3: Remove safely
 
 1. One kind per batch, in order: unused files → dependencies → exports → functions and variables → commented-out code → stale flags.
-2. After each batch: full tests, type check, build. Propose one commit per batch stating what was removed and how it was verified; commit only when the user asks ([rule 10](../GLOBAL.md#core-rules)).
+2. After each batch: type check, build, and the affected tests; the full suite once after the last batch. Propose one commit per batch stating what was removed and how it was verified; commit only when the user asks ([rule 10](../GLOBAL.md#core-rules)).
 3. Public surfaces: add a usage log or metric, announce, remove after the agreed window. Columns via **db-schema** expand/contract.
 4. Never delete applied migrations, intentionally checked-in generated code, or code under legal/audit retention.
 

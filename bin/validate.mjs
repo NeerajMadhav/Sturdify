@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Validates the kit: skill frontmatter (Agent Skills spec), GLOBAL trigger-table coverage and size budget, routing references,
+// Validates the kit: skill frontmatter (Agent Skills spec), trigger-table coverage and size budgets, routing references,
 // markdown links and anchors, subagent frontmatter, skill-scout manifest (incl. the clients table), maturity.yml structure and owners,
 // the Claude Code plugin files, trigger-eval coverage, the installer's project_context upgrade, a global install into a fake home (expected paths read from manifest.clients),
 // and client auto-detect from project markers, home markers, and PATH, isolated from this machine's real home and PATH.
@@ -86,21 +86,34 @@ for (const name of skillNames) {
 }
 if (descriptionChars > DESCRIPTIONS_TOTAL_MAX) errors.push(`skill descriptions total ${descriptionChars} chars > ${DESCRIPTIONS_TOTAL_MAX} (they load in every session)`);
 
-// GLOBAL.md: the trigger table's "Choose" column routes to every skill, and only to real skills
+// PLAYBOOK.md: the trigger table's "Choose" column routes to every skill, and only to real skills
 const global = read(join(SKILLS, "GLOBAL.md"));
-const triggerMatch = global.match(/### Trigger Disambiguation\n([\s\S]*?)\n\n/);
-if (!triggerMatch) errors.push("GLOBAL.md: 'Trigger Disambiguation' table not found");
+const playbook = read(join(SKILLS, "PLAYBOOK.md"));
+const triggerMatch = playbook.match(/### Trigger Disambiguation\n([\s\S]*?)\n\n/);
+if (!triggerMatch) errors.push("PLAYBOOK.md: 'Trigger Disambiguation' table not found");
 else {
   const chosen = new Set();
   for (const row of triggerMatch[1].split("\n").filter((l) => l.startsWith("| ") && !l.startsWith("| User") && !l.startsWith("|--"))) {
     for (const m of row.split("|")[2].matchAll(/`\/?([a-z0-9-]+)`/g)) chosen.add(m[1]);
   }
-  for (const s of skillNames) if (!chosen.has(s)) errors.push(`GLOBAL.md: trigger table never routes to '${s}'`);
-  for (const c of chosen) if (!skillNames.includes(c)) errors.push(`GLOBAL.md: trigger table routes to '${c}' but no such skill folder`);
+  for (const s of skillNames) if (!chosen.has(s)) errors.push(`PLAYBOOK.md: trigger table never routes to '${s}'`);
+  for (const c of chosen) if (!skillNames.includes(c)) errors.push(`PLAYBOOK.md: trigger table routes to '${c}' but no such skill folder`);
 }
-const GLOBAL_MAX_KB = 20;
-const globalKb = Buffer.byteLength(global) / 1024;
-if (globalKb > GLOBAL_MAX_KB) errors.push(`GLOBAL.md: ${globalKb.toFixed(1)} KB exceeds the ${GLOBAL_MAX_KB} KB budget (it is read by every skill)`);
+// project_context/ is optional: a skill may add one of its files only when the folder is already there. kickoff and adopt create it, on request.
+for (const s of skillNames.filter((n) => !["kickoff", "adopt"].includes(n))) {
+  for (const line of read(join(SKILLS, s, "SKILL.md")).split("\n")) if (/copy (it from )?`\.\.\/kickoff\/templates\/project_context/.test(line) && !/`project_context\/` exists/.test(line)) errors.push(`skills/${s}/SKILL.md: creates a project_context file without checking that the folder exists`);
+}
+// The shared rules reach every agent, so they must not assume one. Paths in backticks (`.claude/skills/`) are fine.
+for (const file of ["templates/AGENTS.block.md", "skills/GLOBAL.md"]) {
+  const prose = read(join(KIT, file)).replace(/`[^`]*`/g, "");
+  const { clients } = JSON.parse(read(join(SKILLS, "skill-scout", "manifest.json")));
+  for (const { id } of clients) if (new RegExp(`\\b${id}\\b`, "i").test(prose)) errors.push(`${file}: names '${id}'; shared rules must work in any agent`);
+}
+// What an agent reads before it starts costs tokens on every task, so each file has a budget. Over it → move detail to a skill or PLAYBOOK.md.
+for (const [file, maxKb, why] of [["templates/AGENTS.block.md", 3.5, "loaded in every session"], ["skills/GLOBAL.md", 13, "read by every skill"], ["skills/PLAYBOOK.md", 21, "opened for lookups"]]) {
+  const kb = Buffer.byteLength(read(join(KIT, file))) / 1024;
+  if (kb > maxKb) errors.push(`${file}: ${kb.toFixed(1)} KB exceeds its ${maxKb} KB budget (${why})`);
+}
 for (const s of skillNames) {
   const kb = Buffer.byteLength(read(join(SKILLS, s, "SKILL.md"))) / 1024;
   if (kb > 9) warnings.push(`skills/${s}/SKILL.md: ${kb.toFixed(1)} KB — consider trimming (target under 9 KB)`);
@@ -145,7 +158,7 @@ for (const f of readdirSync(agentsDir).filter((f) => f.endsWith(".md"))) {
   if (!fm) { errors.push(`agents/${f}: missing YAML frontmatter`); continue; }
   if (fm.fields.name !== base) errors.push(`agents/${f}: name must equal '${base}'`);
   if (!fm.fields.description) errors.push(`agents/${f}: missing description`);
-  if (!fm.fields.model) warnings.push(`agents/${f}: no model (defaults to inherit)`);
+  if (fm.fields.model !== "inherit") errors.push(`agents/${f}: model must be 'inherit'; a named model breaks for users who do not have it`);
   if ("readonly" in fm.fields) errors.push(`agents/${f}: use 'tools' (Claude Code format); the installer adds readonly for Cursor`);
   if (!skillNames.includes(fm.fields.skills)) errors.push(`agents/${f}: skills must name one kit skill to preload`);
   const parsed = parseAgent(read(join(agentsDir, f)));
@@ -221,12 +234,40 @@ const maturity = read(join(tplDir, "maturity.yml"));
 if (/\t/.test(maturity)) errors.push("maturity.yml: contains tabs (YAML requires spaces)");
 const ids = [...maturity.matchAll(/^\s+- id: (\S+)\n\s+check: (.+)\n\s+status: (\S+)\n\s+evidence: (.*)$/gm)];
 const allIds = [...maturity.matchAll(/- id: (\S+)/g)].map((m) => m[1]);
+// The MVP path must say when each demo and client-mvp check gets done; one it forgets surfaces late, as rework.
+{
+  const path = read(join(SKILLS, "PLAYBOOK.md")).match(/^## MVP path\n[\s\S]*?(?=^## )/m)?.[0] ?? "";
+  const named = new Set([...path.matchAll(/\b(DE|MVP)-(\d+(?:, \d+)*)/g)].flatMap(([, p, n]) => n.split(", ").map((x) => `${p}-${x}`)));
+  const missing = allIds.filter((id) => /^(DE|MVP)-/.test(id) && !named.has(id));
+  if (missing.length) errors.push(`skills/PLAYBOOK.md: MVP path does not say when these checks are done: ${missing.join(", ")}`);
+}
 if (ids.length !== allIds.length) errors.push(`maturity.yml: ${allIds.length - ids.length} check(s) not in 'id / check / status / evidence' order`);
 const dupes = allIds.filter((id, i) => allIds.indexOf(id) !== i);
 if (dupes.length) errors.push(`maturity.yml: duplicate ids ${[...new Set(dupes)].join(", ")}`);
 for (const [, id, check, status] of ids) {
   if (!["pass", "fail", "unknown", "n/a"].includes(status)) errors.push(`maturity.yml: ${id} has invalid status '${status}'`);
   if (/:\s/.test(check) && !/^["']/.test(check)) errors.push(`maturity.yml: ${id} check text contains ': ' - quote it or YAML breaks`);
+}
+
+// Every project copies these templates, so they must stay blank: headings, hints in comments, empty tables. Project details belong in the project's own project_context/.
+{
+  const FIXED = [/^Deny by default: /, /^Harness \/ UI protocol: none, /]; // standing instructions that ship outside a comment
+  const forms = readdirSync(tplDir).filter((f) => f.endsWith(".md") && f !== "GUIDE.md").map((f) => join(tplDir, f));
+  for (const file of [...forms, join(tplDir, "..", "DESIGN.md")]) {
+    const body = read(file).replace(/<!--[\s\S]*?-->/g, "").split(/^(?=## )/m).slice(1).join("").split("\n").map((l) => l.trim());
+    body.forEach((line, i) => {
+      if (!line || line.startsWith("## ") || FIXED.some((re) => re.test(line))) return;
+      if (/^- \*\*[^*]+:\*\*( none)?$/.test(line)) return; // empty Checkpoint field
+      if (line.startsWith("|")) {
+        if (/^\|[-| ]+\|$/.test(line) || /^\|[-| ]+\|$/.test(body[i + 1] ?? "")) return; // table header
+        if (line.split("|").slice(2, -1).every((cell) => !cell.trim() || /^`n\/a — /.test(cell.trim()))) return; // label with an empty value
+      }
+      errors.push(`${rel(file)}: template must stay blank, found "${line.slice(0, 60)}"`);
+    });
+  }
+  const START = { stage: "0", stage_name: "intake", target_level: "null", current_level: "none", last_assessed: "null", checks_fitted: "false", skipped_checks: "[]" };
+  for (const [key, value] of Object.entries(START)) if (maturity.match(new RegExp(`^${key}: *(\\S+)`, "m"))?.[1] !== value) errors.push(`maturity.yml: template must stay blank, ${key} should be ${value}`);
+  for (const [, id, , status, evidence] of ids) if (status !== "unknown" || evidence.trim() !== '""') errors.push(`maturity.yml: template must stay blank, ${id} has a score or evidence`);
 }
 
 // References like "`ops.md` → **Release log**" must name a real heading in that template

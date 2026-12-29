@@ -4,14 +4,14 @@
 # Levels are cumulative: prototype -> demo -> client-mvp -> production.
 # Fitted per project by maturity-gate, kickoff, and adopt. Keep every id. Rewrite the check text for this project's surfaces and scale. n/a only when that part cannot exist, with the reason in evidence. A later part reopens that check.
 
-stage: 0                 # 0-9, see GLOBAL.md "Project Stage Machine"
+stage: 0                 # 0-9, see PLAYBOOK.md "Project Stage Machine"
 stage_name: intake       # intake | discover | spec | architecture | plan | build | verify | harden | ship | learn
 target_level: null       # demo | client-mvp | production (decided in kickoff)
 current_level: none      # set by maturity-gate only
 last_assessed: null
 checks_fitted: false     # true after kickoff, adopt, or maturity-gate fits the checks to this project
 
-# Stage exit checks skipped on purpose (exit checks are listed in GLOBAL.md "Project Stage Machine").
+# Stage exit checks skipped on purpose (exit checks are listed in PLAYBOOK.md "Project Stage Machine").
 # Each entry: {stage: 3, check: "data model reviewed", reason: "...", date: 2026-12-08}
 skipped_checks: []
 
@@ -30,7 +30,7 @@ checks:
 
   demo:
     - id: DE-1
-      check: Every P0 feature has a spec with acceptance criteria and Proof lines
+      check: Every P0 feature has acceptance criteria with Proof lines (in requirements.md or a spec)
       status: unknown
       evidence: ""
     - id: DE-2

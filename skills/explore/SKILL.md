@@ -27,9 +27,10 @@ Announce `Active skill: <name> — <one-line goal>`. Different skill fits → st
 
 ### Phase 1: Orient
 
-1. Read `README.md`, `AGENTS.md` and other agent rules files, top-level config (package manifest, entry scripts).
-2. Map language(s), framework, entry points, folder roles.
-3. Locate the target (grep names, routes, UI strings).
+1. Specific question → search for it first (names, routes, UI strings) and open only the matches. Skip the rest when that answers it.
+2. "The whole codebase" → a map, not a full read. A map exists (`project_context/architecture.md`, `docs/ARCHITECTURE.md`, README) → start from it and check only what changed since. None → the general tour below plus one real flow per main area, about 20 files in all; list the rest under **Not explored** and offer to go deeper where the user points. Offer **adopt** once so the map is saved and not rebuilt in the next chat.
+3. General tour → `README.md`, package manifest, entry scripts.
+4. Map language(s), framework, entry points, folder roles from names, not by opening each file.
 
 ### Phase 2: Trace
 

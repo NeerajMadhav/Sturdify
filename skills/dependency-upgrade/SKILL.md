@@ -22,7 +22,7 @@ Add, upgrade, or remove **third-party dependencies**: changelog-driven, one risk
 3. **New dependency = last resort:** stdlib? existing dep? 20 lines of own code? Then check maintenance (last release, open issues, download trend) and license.
 4. **Lockfile:** manifest + lockfile change together (one commit, when the user asks for it). Regenerate, never hand-edit. Project's package manager only.
 5. **Scope CVEs:** confirm the vulnerable path is reachable before calling it urgent (not every CVE is SEV1). Still bump.
-6. **Verify every step:** full tests + build + typecheck. Tests thin → smoke the affected surface.
+6. **Verify every step:** build + typecheck + tests of the code that uses the package; full tests once at the end, and after each major version. Tests thin → smoke the affected surface.
 
 **Input:** text after the skill name plus conversation context.
 Empty → ask: "Which package (or audit scope) — and is this a routine bump, a CVE fix, or a new library decision?"

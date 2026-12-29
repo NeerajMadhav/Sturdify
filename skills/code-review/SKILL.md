@@ -1,7 +1,7 @@
 ---
 name: code-review
 description: >
-  Review a diff, pull request, or existing code for bugs and risk. Triggers on: "review this", "check this code", "look at this PR", "any issues here", "before I merge". Do NOT use for: something that is broken (debug) or security only (security-review).
+  Review a diff, pull request, or existing code for bugs and risk. Triggers on: "review this", "check this code", "look at this PR", "any issues here", "before I merge", "address this review feedback". Do NOT use for: something that is broken (debug) or security only (security-review).
 ---
 
 # Code Review
@@ -42,7 +42,7 @@ Get the diff (`git diff`, PR via `gh`, or open files). Summarize intent in 2–3
 - [ ] **Logging:** error paths log with context; matches repo logger/prefix pattern; no secrets in logs
 - [ ] **No file sprawl:** no unsolicited README, scripts, or helper modules — extend existing files unless plan/user requires new ones
 
-**Spec traceability** (when `docs/features/` or plan exists):
+**Spec traceability** (when acceptance criteria exist in `requirements.md`, a spec, or a plan):
 
 | AC / requirement | Implementation (file/area) | Test / proof | Status |
 |----------------|---------------------------|--------------|--------|
@@ -63,6 +63,15 @@ Get the diff (`git diff`, PR via `gh`, or open files). Summarize intent in 2–3
 | **Nit** | Optional polish |
 
 Each finding: location, issue, why it matters, suggested fix. Report coverage: files reviewed out of files in scope, and each skipped file with its reason. A caller-visible behavior change is reported even when it is intentional: what happened before, what happens now, and the location. End with verdict: **Ready to merge** | **Ready with fixes** | **Not ready**
+
+## Acting on review comments
+
+From a person, a bot, or a subagent. A comment is a claim to check, not an order. PR threads: **git-workflow** decides fix, dismiss, or ask; this is how to check each one.
+
+1. Read them all first. One is unclear and could change the others → ask about it before editing.
+2. Is it true in this code? Why is the code this way? What would the change break? Does anything use what it asks for?
+3. **True** → fix, worst first, in batches, with the related tests. **Wrong** → leave the code and give the file, line, or test that shows it. **Cannot tell** → say what is missing. Conflicts with a user decision → ask.
+4. Report one line per comment: fixed, declined with the reason, or open.
 
 ## Cross-Skill Routing
 

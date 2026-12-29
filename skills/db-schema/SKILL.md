@@ -32,7 +32,7 @@ Input: text after the skill name + context.
 
 ### Phase 1: Understand usage
 
-Read the schema (`schema.rb`, migrations, Prisma, SQL dumps). Note read/write patterns, cardinality, naming, ID types (UUID vs serial). This work stores data and `project_context/data.md` is missing → copy `../kickoff/templates/project_context/data.md`, then fit `maturity.yml` with **maturity-gate** Phase 1.
+Read the schema (`schema.rb`, migrations, Prisma, SQL dumps). Note read/write patterns, cardinality, naming, ID types (UUID vs serial). This work stores data and `project_context/` exists but `project_context/data.md` is missing → copy `../kickoff/templates/project_context/data.md`, then fit `maturity.yml` with **maturity-gate** Phase 1.
 
 ### Phase 2: Propose change
 

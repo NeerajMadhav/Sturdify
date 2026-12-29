@@ -6,7 +6,7 @@ description: >
 
 # Guide
 
-Tell the user, in plain language, **where the project is** and **the one next action**, with the skill to run. Read state only; never change code or do the work. Follow [GLOBAL.md](../GLOBAL.md) (read it if not in context), especially **Project Stage Machine**.
+Tell the user, in plain language, **where the project is** and **the one next action**, with the skill to run. Read state only; never change code or do the work. Follow [GLOBAL.md](../GLOBAL.md) (read it if not in context); stages: [PLAYBOOK.md](../PLAYBOOK.md#project-stage-machine).
 
 ## Phase 0: Routing Gate
 
@@ -31,9 +31,9 @@ Read, when present:
 
 1. `project_context/maturity.yml` — `stage`, `target_level`, `current_level`, `skipped_checks`
 2. `project_context/tracker.md` — the **Checkpoint** (task in progress) first, then open, in-progress, and blocked work items
-3. Files the current stage's exit check depends on (Stage Machine table in GLOBAL.md)
+3. Files the current stage's exit check depends on ([Stage Machine](../PLAYBOOK.md#project-stage-machine))
 
-`project_context/` missing → stop. Next action: **kickoff** (new or empty repo, no real code) or **adopt** (code exists); either creates it from the templates bundled in the kickoff skill.
+`project_context/` missing → answer from `git status`, the diff, recent commits, and open TODOs: what looks done, what is left, one next step. Then ask once whether to save the project's state ([how](../PLAYBOOK.md#without-project-context-files)): **kickoff** (empty repo) or **adopt** (code exists). Folder there but no `maturity.yml` (Quick adoption) → use the Checkpoint and work items, skip the stage checks, and offer full **adopt** only when the user asks about stage or readiness.
 
 **Unfinished work first.** Checkpoint names a task, a tracker row is `in-progress`, or a plan's **Resume** line shows a next step → next action = finish it with the row's **Owner skill** (`execute` for plan units), before checking stage exits. Confirm Done items have proof. Read Checkpoint / plan **Findings** and **Errors**; do not retry an approach already in **Errors**. List `blocked` rows for the user; never retry them.
 
@@ -42,10 +42,10 @@ Read, when present:
 ### Phase 2: Check the current stage's exit criteria
 
 - A section that says `n/a — <reason>` counts as filled. Route to **db-schema**, **api-design**, or **ai-features** only when that part exists and its section is still empty.
-- **Met** → update `stage` and `stage_name` in `maturity.yml` and say so. Recommend **skill-scout** (update installed skills) and **learn** (lessons from the finished stage).
+- **Met** → update `stage` and `stage_name` in `maturity.yml` and say so. Stack changed → recommend **skill-scout**. A lesson came up → **learn**. Neither → just go on.
 - **Not met** → next action fills the gap.
 
-Never advance more than one stage per run without telling the user what was checked.
+Stages 2–5 are per slice ([MVP path](../PLAYBOOK.md#mvp-path)): next action = the next open slice, not paperwork for later ones. Several stages met → advance them together and say what was checked.
 
 ### Phase 3: Report
 
@@ -73,9 +73,9 @@ Why: [one sentence]
 | **adopt** | Stage 0, existing code |
 | **skill-scout** | Stage 0, or stack changed |
 | **brainstorm** | Stage 1 — problem or users unclear |
-| **feature-design** | Stage 2 — P0 feature without a spec |
+| **feature-design** | Stage 2 — next slice has no acceptance criteria |
 | **architecture** / **db-schema** / **api-design** / **security-review** / **ai-features** | Stage 3 — matching section of `architecture.md`, `data.md`, or `security.md` unfilled |
-| **plan** | Stage 4 — spec without a plan |
+| **plan** | Stage 4 — a large or high-risk slice without a plan |
 | **execute** | Stage 5 — plan units in `todo` |
 | **verify** → **quality-gate** | Stage 6 — units done, proofs or static checks not run |
 | **maturity-gate** | Stage 7 — score readiness against target |

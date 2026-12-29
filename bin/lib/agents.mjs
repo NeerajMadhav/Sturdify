@@ -1,4 +1,5 @@
 // Converts the kit's subagent files (agents/*.md, Claude Code format) to each client's own format.
+// No model is ever named: every agent runs on what the user picked, and the main agent chooses per task (PLAYBOOK.md, Choosing a model).
 // `tools` without Write/Edit marks an agent that must not change files; clients express that differently.
 
 /** Splits an agent file into its frontmatter fields and prompt body. */
@@ -14,12 +15,12 @@ const NO_EDITS = "Do not create, edit, or delete project files.";
 
 export const AGENT_FORMATS = {
   claude: { ext: ".md", render: (text) => text },
-  // Cursor / Grok Build desktop: `readonly` replaces the tool list; it has no per-agent skill preload. `models` maps aliases to its IDs.
+  // Cursor / Grok Build desktop: `readonly` replaces the tool list; it has no per-agent skill preload.
   cursor: {
     ext: ".md",
-    render: (text, models = {}) => {
+    render: (text) => {
       const a = parseAgent(text);
-      return `---\nname: ${a.name}\ndescription: ${a.description}\nmodel: ${models[a.model] ?? "inherit"}\n${a.readonly ? "readonly: true\n" : ""}---\n\n${a.body}\n`;
+      return `---\nname: ${a.name}\ndescription: ${a.description}\nmodel: ${a.model}\n${a.readonly ? "readonly: true\n" : ""}---\n\n${a.body}\n`;
     },
   },
   // Codex: one TOML file per agent. Its sandbox comes from the parent session, so "read-only" is an instruction here.
@@ -31,7 +32,7 @@ export const AGENT_FORMATS = {
       return `name = ${JSON.stringify(a.name)}\ndescription = ${JSON.stringify(a.description)}\ndeveloper_instructions = """\n${instructions.replace(/\\/g, "\\\\").replace(/"""/g, '""\\"')}\n"""\n`;
     },
   },
-  // GitHub Copilot accepts Claude Code's tool names as aliases, so the list carries over; its models have other names, so none is set.
+  // GitHub Copilot accepts Claude Code's tool names as aliases, so the list carries over; no model is set, which leaves the choice to Copilot.
   copilot: {
     ext: ".agent.md",
     render: (text) => {
@@ -61,9 +62,9 @@ export const AGENT_FORMATS = {
   // Antigravity warns that a wrong tool name can hang a subagent and does not document its search tools, so no tool list is set.
   antigravity: {
     ext: ".md",
-    render: (text, models = {}) => {
+    render: (text) => {
       const a = parseAgent(text);
-      return `---\nname: ${a.name}\ndescription: ${a.description}\nmodel: ${models[a.model] ?? "inherit"}\n---\n\n${a.body}${a.readonly ? `\n\n${NO_EDITS}` : ""}\n`;
+      return `---\nname: ${a.name}\ndescription: ${a.description}\nmodel: ${a.model}\n---\n\n${a.body}${a.readonly ? `\n\n${NO_EDITS}` : ""}\n`;
     },
   },
 };

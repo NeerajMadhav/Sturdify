@@ -4,7 +4,7 @@ Every unit of work and every readiness gap in one list. **plan** adds units; **a
 
 ## Checkpoint
 
-<!-- The task in progress right now (any skill, any task of 3+ steps). Rewritten after every finished step; read first in every new session.
+<!-- The task in progress right now (any skill, anything beyond a small change). Updated at the start and after every finished unit; read first in every new session, in any tool.
      Plan work: point to the plan; per-unit progress lives in the plan's Progress section. Clear it (Task: none) when the task is done. -->
 
 - **Task:** none

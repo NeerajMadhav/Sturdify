@@ -6,7 +6,7 @@ description: >
 
 # Kickoff
 
-Turn raw requirements into a filled `project_context/`. Owns stages 0–1 and drafts stage 3 inputs (GLOBAL **Project Stage Machine**). Writes context files only; never product code.
+Turn raw requirements into a filled `project_context/`. Owns stages 0–1 and drafts stage 3 inputs ([Stage Machine](../PLAYBOOK.md#project-stage-machine)). Writes context files only; never product code.
 
 ## Phase 0: Routing Gate
 
@@ -19,9 +19,9 @@ Input: text after the skill name + context (requirements, file, notes, one-line 
 ## Rules
 
 1. Save the raw input verbatim before anything else.
-2. One question per message, via the blocking question tool, with concrete options and one recommended.
+2. **Ask in at most two rounds.** Group what is missing (up to 4 questions a round), each with concrete options and a recommended default. No answer or "you decide" → take the default, mark it `assumed`, and go on.
 3. Every feature is P0, P1, or Later. All-P0 is not done.
-4. Agree the target maturity level before architecture.
+4. Agree the target maturity level before architecture; ask it in the same rounds.
 5. Defaults apply only to parts the product has: modular monolith when there is a server; one relational DB when it stores data; managed auth when there are user accounts. A stated requirement can replace a default. Microservices need a written reason.
 6. Unknown → write `Unknown — ask [who]`. Never invent.
 
@@ -29,13 +29,13 @@ Input: text after the skill name + context (requirements, file, notes, one-line 
 
 ### Phase 1: Set up
 
-1. `project_context/` missing or incomplete → copy each missing core file from `templates/project_context/` next to this SKILL.md (works from a project or a global `~/.agents/skills/` install): every template except `ui.md`, `backend.md`, `data.md`, `ml.md`, which Phase 5 adds only if the product has that part. Never overwrite an existing file; an existing `.md` only gets the template `## ` sections it lacks, appended empty at the end. Every file named below lives in `project_context/`, except repo-root `DESIGN.md`.
+1. `project_context/` missing or incomplete → copy each missing core file from `templates/project_context/` next to this SKILL.md (works from a project or a global `~/.agents/skills/` install): every template except `ui.md`, `backend.md`, `data.md`, `ml.md`, which Phase 5 adds only if the product has that part. The templates are shared blank forms: write only in the project's copies, at its repo root. Never overwrite an existing file; an existing `.md` only gets the template `## ` sections it lacks, appended empty at the end. Every file named below lives in `project_context/`, except repo-root `DESIGN.md`.
 2. Paste the raw input verbatim into `requirements.md` → **Raw input**, with date and source.
 3. In `maturity.yml` set `stage: 1`, `stage_name: discover`.
 
 ### Phase 2: Discover → `product.md`
 
-Ask only what the raw input lacks. Write answers as you go.
+Ask only what the raw input lacks **and** changes what gets built. Write the files once, after the answers.
 
 | Topic | Fills |
 |-------|-------|
@@ -50,8 +50,9 @@ Ask only what the raw input lacks. Write answers as you go.
 ### Phase 3: Features → `requirements.md`
 
 1. Draft the feature list from raw input + discovery.
-2. User sets each: **P0** (product fails without it), **P1** (needed soon), **Later**.
+2. Propose a priority for each and let the user correct the list in one go: **P0** (product fails without it), **P1** (needed soon), **Later**.
 3. Record cut/deferred features with the reason.
+4. Order the P0s into slices in `tracker.md`: slice 0 (foundation) first, then riskiest first ([MVP path](../PLAYBOOK.md#mvp-path)).
 
 ### Phase 4: Target readiness → `maturity.yml`
 
@@ -83,7 +84,8 @@ Core skills came with the installer. Stack known (now if fixed by the client, el
 
 1. Exit check: `product.md` has users, problem, non-goals, success metrics.
 2. Met → set `stage: 2`, `stage_name: spec`.
-3. Summarize plainly: decided, open, next — **feature-design** for the first P0 (stage 2), then **architecture** to confirm drafts (stage 3).
+3. Show one short summary: decided, assumed, open. One confirmation covers all drafts; confirmed ones lose the `Draft` marker.
+4. Next: build slice 0 by the [MVP path](../PLAYBOOK.md#mvp-path). **architecture** or **feature-design** first only for a decision that is still open and costly to undo.
 
 ## Cross-Skill Routing
 
@@ -100,7 +102,8 @@ Core skills came with the installer. Stack known (now if fixed by the client, el
 ## Anti-Patterns
 
 - Paraphrasing raw requirements instead of saving them
-- Several questions in one message
+- One question per message when several could go together; asking what a default can settle
+- Specs and plans for every feature before the first one runs
 - Everything P0
 - Microservices or a vendor without a stated requirement
 - Product code or scaffolding during kickoff
