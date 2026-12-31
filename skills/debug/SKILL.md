@@ -1,7 +1,7 @@
 ---
 name: debug
 description: >
-  Root cause and fix for a bug, error, failing test, or wrong output. Triggers on: error messages, stack traces, "not working", "this is broken", "failing", "why is this", "fix this bug". Do NOT use for: review without a specific failure (code-review).
+  Find and fix the cause of a bug, error, stack trace, failing test, or wrong output. Use for: not working, broken. Not for: review without a failure (code-review).
 ---
 
 # Debug

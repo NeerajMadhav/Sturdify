@@ -1,7 +1,7 @@
 ---
 name: documentation
 description: >
-  README, API docs, ADRs, changelogs kept true to the code. Triggers on: "update the docs", "document this", "write README", "changelog", "add ADR", "docs are out of date". Do NOT use for: specs before building (feature-design) or postmortem lessons (compound).
+  README, API docs, ADRs, and changelogs kept true to the code. Not for: specs before building (feature-design) or lessons (compound).
 ---
 
 # Documentation

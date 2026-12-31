@@ -1,7 +1,7 @@
 ---
 name: api-design
 description: >
-  API contracts: endpoints, request and response shapes, errors, versioning. Triggers on: "design this API", "review this endpoint", "API contract", "REST design", "breaking change", "response format". Do NOT use for: implementing a designed API (backend).
+  API contracts: endpoints, request and response shapes, errors, versioning, breaking changes. Not for: writing the server code (backend).
 ---
 
 # API Design

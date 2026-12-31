@@ -1,7 +1,7 @@
 ---
 name: feature-design
 description: >
-  Spec a new feature: behavior, scope, acceptance criteria. Triggers on: "I want to add", "design this feature", "spec this out", "how should this feature work", "before we build". Do NOT use for: changing a working feature (improvement) or task breakdown (plan).
+  Spec a new feature: behavior, scope, acceptance criteria. Use for: I want to add, before we build. Not for: changing a working feature (improvement) or task breakdown (plan).
 ---
 
 # Feature Design

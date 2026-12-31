@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Maintainer check: what has moved on since the kit was last reviewed? Needs the network and git; changes nothing.
 //   npm run updates
-// Reports a newer skills CLI, agents that CLI knows and the manifest does not, and external skills whose own folder changed
+// Reports a newer skills CLI or pinned tool, agents that CLI knows and the manifest does not, and external skills whose own folder changed
 // since the pinned commit. Pins never move by themselves: read the diff first (SECURITY.md), then update skills-lock.json.
 // Exit 0 = nothing new, 1 = something to review, 2 = a check could not run.
 
@@ -25,6 +25,15 @@ const [pkg, pinned] = manifest.policy.skills_cli.split("@");
 const latest = run("npm", ["view", pkg, "version"]);
 if (!latest.ok) failed.push("could not read the latest skills CLI version from npm");
 else if (latest.stdout.trim() !== pinned) news.push(`skills CLI ${latest.stdout.trim()} is out (pinned ${pinned}): policy.skills_cli in manifest.json`);
+
+// Tools the skills run with `npx -y name@version`.
+const pins = new Set(["skills/frontend/SKILL.md", "agents/ui-reviewer.md"].flatMap((f) => [...readFileSync(join(KIT, f), "utf8").matchAll(/npx -y ([a-z][\w-]*@\d+\.\d+\.\d+)/g)].map((m) => m[1])));
+for (const pin of pins) {
+  const [name, version] = pin.split("@");
+  const now = run("npm", ["view", name, "version"]);
+  if (!now.ok) failed.push(`could not read the latest ${name} version from npm`);
+  else if (now.stdout.trim() !== version) news.push(`${name} ${now.stdout.trim()} is out (pinned ${version} in the skills): review its changes before moving the pin`);
+}
 
 // The CLI has no command that lists its agents, but it names them all when given one it does not know.
 const work = mkdtempSync(join(tmpdir(), "sturdify-updates-"));

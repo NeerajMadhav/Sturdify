@@ -1,7 +1,7 @@
 ---
 name: ai-features
 description: >
-  Product features that call an LLM or model: chat, RAG, agents, extraction, evals, guardrails, cost. Triggers on: "add AI", "RAG", "chatbot", "evals", "hallucination", "prompt injection", "token cost", "switch models", "fine-tune". Do NOT use for: the coding agent's own skills (skill-scout).
+  Product features that call a model: chatbot, RAG, agents, prompts, evals, hallucination, token cost, fine-tuning. Not for: the coding agent's own skills (skill-scout).
 ---
 
 # AI Features

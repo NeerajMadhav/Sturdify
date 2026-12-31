@@ -1,7 +1,7 @@
 ---
 name: brainstorm
 description: >
-  Explore ideas and compare directions before anything is decided. Triggers on: "what if we", "not sure where to start", "what are the options", "brainstorm", "let's think through". Do NOT use for: work already decided (feature-design, plan).
+  Explore ideas and options before anything is decided. Use for: what if we, not sure where to start. Not for: decided work (feature-design, plan).
 ---
 
 # Brainstorm

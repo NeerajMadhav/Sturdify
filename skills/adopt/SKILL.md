@@ -1,7 +1,7 @@
 ---
 name: adopt
 description: >
-  Bring Sturdify into an existing, in-progress codebase and find its stage. Triggers on: "adopt this project", "adopt this repo", "use the kit here", "set up project context for existing code". Do NOT use for: empty repos (kickoff) or only understanding code (explore).
+  Bring Sturdify into an existing codebase and find its stage. Use for: adopt this repo, set up the kit or project context for existing code. Not for: empty repos (kickoff).
 ---
 
 # Adopt

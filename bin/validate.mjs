@@ -19,8 +19,9 @@ import { skillHash } from "./lib/ledger.mjs";
 const KIT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SKILLS = join(KIT, "skills");
 const MANUAL_ONLY = new Set(["incident-response", "deployment"]);
-const DESCRIPTION_MAX = 330;
-const DESCRIPTIONS_TOTAL_MAX = 11000;
+// Claude Code lists about 8,000 characters of skill descriptions (1% of a 200K context) for every installed skill together, so the kit must leave room for others.
+const DESCRIPTION_MAX = 190;
+const DESCRIPTIONS_TOTAL_MAX = 6000;
 let descriptionChars = 0;
 const errors = [];
 const warnings = [];
@@ -73,8 +74,8 @@ for (const name of skillNames) {
   if (d.length > DESCRIPTION_MAX) errors.push(`skills/${name}/SKILL.md: description ${d.length} chars > ${DESCRIPTION_MAX}`);
   if (/^Load\b/i.test(d)) errors.push(`skills/${name}/SKILL.md: description must start with what the skill covers, not 'Load when'`);
   if ("paths" in fm.fields) errors.push(`skills/${name}/SKILL.md: remove 'paths' (clients hide the skill until a matching file is touched)`);
-  if (!/Triggers on/.test(d)) warnings.push(`skills/${name}/SKILL.md: description has no 'Triggers on:' phrases`);
-  if (!/Do NOT use for/.test(d)) warnings.push(`skills/${name}/SKILL.md: description has no 'Do NOT use for:' boundary`);
+  if (!/Not for: /.test(d)) errors.push(`skills/${name}/SKILL.md: description has no 'Not for:' boundary`);
+  if (d.includes('"')) errors.push(`skills/${name}/SKILL.md: description has double quotes (some clients show them as &quot;)`);
   for (const [needle, msg] of [["GLOBAL.md", "must link GLOBAL.md"], ["Active skill:", "routing gate must inline the 'Active skill:' step"], ["Routing Gate", "missing Routing Gate section"], ["Cross-Skill Routing", "missing Cross-Skill Routing section"]]) {
     if (!fm.body.includes(needle)) errors.push(`skills/${name}/SKILL.md: ${msg}`);
   }
@@ -234,6 +235,10 @@ const maturity = read(join(tplDir, "maturity.yml"));
 if (/\t/.test(maturity)) errors.push("maturity.yml: contains tabs (YAML requires spaces)");
 const ids = [...maturity.matchAll(/^\s+- id: (\S+)\n\s+check: (.+)\n\s+status: (\S+)\n\s+evidence: (.*)$/gm)];
 const allIds = [...maturity.matchAll(/- id: (\S+)/g)].map((m) => m[1]);
+// `npx -y` downloads and runs a package without asking, so it needs an exact version; a new release could otherwise run unreviewed.
+for (const file of mdFiles.filter((p) => !p.startsWith(join(KIT, "README")))) {
+  for (const m of read(file).matchAll(/\bnpx (?:-y|--yes) ([^\s`]+)/g)) if (!/@\d+\.\d+\.\d+$/.test(m[1]) && m[1] !== "<skills_cli>") errors.push(`${rel(file)}: 'npx -y ${m[1]}' needs an exact version`);
+}
 // The MVP path must say when each demo and client-mvp check gets done; one it forgets surfaces late, as rework.
 {
   const path = read(join(SKILLS, "PLAYBOOK.md")).match(/^## MVP path\n[\s\S]*?(?=^## )/m)?.[0] ?? "";

@@ -1,7 +1,7 @@
 ---
 name: learn
 description: >
-  Save a preference or verified lesson, without being asked. Triggers on: "remember this", "always do", "never do", "I prefer", "don't do that again", the user correcting output, a disproved assumption, end of a stage. Do NOT use for: full write-ups (compound).
+  Save a preference or verified lesson, unasked. Use for: remember this, always, never, I prefer, the user corrects output. Not for: full write-ups (compound).
 ---
 
 # Learn

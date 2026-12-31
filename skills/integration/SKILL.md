@@ -1,7 +1,7 @@
 ---
 name: integration
 description: >
-  Connect systems: frontend to backend, service to service, third-party APIs, webhooks, data sync. Triggers on: "integrate this", "connect these", "webhook", "third-party service", "contract mismatch", "services not talking". Do NOT use for: one standalone API's design (api-design).
+  Connect systems: frontend to backend, service to service, third-party APIs, webhooks, data sync, contract mismatch. Not for: designing one API (api-design).
 ---
 
 # Integration

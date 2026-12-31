@@ -1,7 +1,7 @@
 ---
 name: execute
 description: >
-  Build an existing plan unit by unit, proving each before the next. Triggers on: "execute the plan", "implement the plan", "work through the plan", "run unit 1", "continue the plan". Do NOT use for: writing the plan (plan) or a one-file change (backend, frontend).
+  Build an existing plan unit by unit, proving each one. Use for: execute or continue the plan, run unit 1. Not for: writing the plan (plan).
 ---
 
 # Execute

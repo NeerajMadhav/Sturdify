@@ -1,7 +1,7 @@
 ---
 name: backend
 description: >
-  Server-side code: endpoints, services, handlers, middleware, background jobs, queues, data processing. Triggers on: "API endpoint", "service layer", "business logic", "middleware", "background job", "server error". Do NOT use for: UI code (frontend) or contract design (api-design).
+  Server code: endpoints, services, business logic, middleware, background jobs, queues. Not for: UI (frontend) or contract design (api-design).
 ---
 
 # Backend

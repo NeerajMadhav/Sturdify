@@ -173,9 +173,9 @@ npx skills check        # moving an external-skill pin: read each diff link, the
 
 On managed Windows machines, Microsoft Defender's attack-surface-reduction rule for low-prevalence executables blocks the pip-built `skillspector.exe` ("Access is denied"), so the installer logs the scan as skipped. Use SkillSpector's Docker image or ask IT for an exclusion; don't work around the policy.
 
-With SkillSpector 2.13.9, kit skills report 24 known findings (2 HIGH, 22 MEDIUM, none CRITICAL), all reviewed: anti-pattern lines like "…without approval", a security checklist naming "access tokens", the "update skills" trigger, unpinned `npx` in docs (deliberate: latest version plus the skills CLI audit), and no `allowed-tools` frontmatter. Agents and the git guard scan SAFE. Triage only new ones.
+With SkillSpector 2.13.9, kit skills report 24 known findings (2 HIGH, 22 MEDIUM, none CRITICAL), all reviewed: anti-pattern lines like "…without approval", a security checklist naming "access tokens", the "update skills" trigger, unpinned `npx` in docs (since pinned to exact versions; rescan to confirm), and no `allowed-tools` frontmatter. Agents and the git guard scan SAFE. Triage only new ones.
 
-The validator checks skill frontmatter against the Agent Skills spec, that every skill appears in the `PLAYBOOK.md` trigger table, size budgets (rules block ≤ 3.5 KB, `GLOBAL.md` ≤ 13 KB, `PLAYBOOK.md` ≤ 21 KB, skills ≤ 9 KB, descriptions ≤ 330 characters each and 11,000 in total), routing references, markdown links and anchors, subagent frontmatter, the skill-scout manifest, `maturity.yml` and its owner skills, the plugin files, and trigger-eval coverage. Run it after every edit; record what changed in `SOURCES.md`.
+The validator checks skill frontmatter against the Agent Skills spec, that every skill appears in the `PLAYBOOK.md` trigger table, size budgets (rules block ≤ 3.5 KB, `GLOBAL.md` ≤ 13 KB, `PLAYBOOK.md` ≤ 21 KB, skills ≤ 9 KB, descriptions ≤ 190 characters each and 6,000 in total, exact versions on every `npx -y`), routing references, markdown links and anchors, subagent frontmatter, the skill-scout manifest, `maturity.yml` and its owner skills, the plugin files, and trigger-eval coverage. Run it after every edit; record what changed in `SOURCES.md`.
 
 | Path | Contents |
 |------|----------|

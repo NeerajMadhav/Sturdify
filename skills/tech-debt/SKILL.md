@@ -1,7 +1,7 @@
 ---
 name: tech-debt
 description: >
-  Inventory and rank technical debt across the repo. Triggers on: "tech debt", "the codebase is messy", "code health", "legacy code", "what should we clean up". Do NOT use for: refactoring one known piece of code (refactor).
+  Inventory and rank technical debt across the repo: messy codebase, legacy code, code health. Not for: one known module (refactor).
 ---
 
 # Tech Debt

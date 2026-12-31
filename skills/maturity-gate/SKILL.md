@@ -1,7 +1,7 @@
 ---
 name: maturity-gate
 description: >
-  Score readiness with evidence: prototype, demo, client MVP, production. Triggers on: "is this production ready", "is this an MVP", "can clients use this", "what is missing for production", "readiness check", "harden this project". Do NOT use for: the release checklist (/deployment).
+  Score readiness with evidence: demo, client MVP, production. Use for: can clients use this, what is missing, harden this. Not for: the release checklist (/deployment).
 ---
 
 # Maturity Gate

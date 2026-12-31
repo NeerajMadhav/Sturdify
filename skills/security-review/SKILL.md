@@ -1,7 +1,7 @@
 ---
 name: security-review
 description: >
-  Vulnerabilities, authentication, authorization, tenant isolation, secrets, data exposure. Triggers on: "security review", "is this secure", "check permissions", "auth review", any change to login, uploads, payments, or user data. Do NOT use for: general review (code-review).
+  Vulnerabilities, login, permissions, tenant isolation, secrets, data exposure. Use for: is this secure; changes to auth, uploads, payments. Not for: whole-diff review (code-review).
 ---
 
 # Security Review

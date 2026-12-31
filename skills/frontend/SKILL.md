@@ -1,7 +1,7 @@
 ---
 name: frontend
 description: >
-  UI components, pages, layout, styling, client state, browser behavior. Triggers on: "build this component", "React component", "responsive design", "layout issue", "styling", "frontend bug", "this looks wrong". Do NOT use for: server logic (backend).
+  UI components, pages, layout, styling, responsive design, client state, browser bugs. Not for: server logic (backend).
 ---
 
 # Frontend
@@ -50,7 +50,7 @@ Before building, write 5 lines in the plan unit or `ui.md`: screen's job, primar
 
 1. Run dev server / storybook if available.
 2. Lint and typecheck touched files.
-3. Web UI: run `npx -y impeccable detect --json <changed folders>`, then separately on the dev-server URL for rendered rules (contrast, tiny text; needs Chrome or Edge). Exit 0 = clean, 2 = findings, 1 = could not scan (not a pass). Fix accessibility findings always, and findings that break `ui.md` or principle 1b; a deliberate brand choice (e.g. the brand font) → note it and move on. No browser → folder scan only, say so; no Node or offline → skip and say so.
+3. Web UI: run `npx -y impeccable@4.13.19 detect --json <changed folders>`, then separately on the dev-server URL for rendered rules (contrast, tiny text; needs Chrome or Edge). Exit 0 = clean, 2 = findings, 1 = could not scan (not a pass). Fix accessibility findings always, and findings that break `ui.md` or principle 1b; a deliberate brand choice (e.g. the brand font) → note it and move on. No browser → folder scan only, say so; no Node or offline → skip and say so.
 4. View the rendered screen at desktop and mobile widths (or the `ui-reviewer` subagent). Compare it with the design contract, `ui.md`, and the user's example, zooming into details they named. Fix what is off, then **view it again** after every visual fix, within the [fix-loop budget](../GLOBAL.md#done-loop). Never call a screen done from a view taken before the last change.
 
 ## Cross-Skill Routing

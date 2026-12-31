@@ -1,7 +1,7 @@
 ---
 name: compound
 description: >
-  Write up a solved problem or repeatable pattern in docs/solutions/. Triggers on: "document this solution", "write up this fix", "save for next time", "what did we learn", after a non-trivial debug or incident. Do NOT use for: one-line lessons (learn).
+  Write up a solved problem or reusable pattern in docs/solutions/ for next time. Not for: one-line lessons (learn).
 ---
 
 # Compound

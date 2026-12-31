@@ -1,7 +1,7 @@
 ---
 name: verify
 description: >
-  Prove a claim, fix, or spec with evidence from a real run. Triggers on: "verify this", "prove it works", "did this fix it", "does this meet the spec", "show me evidence", "check against acceptance criteria". Do NOT use for: vague quality claims, or finding a cause (debug).
+  Prove a claim, fix, or spec with evidence from a real run. Use for: did this fix it, does it meet the spec. Not for: finding a cause (debug).
 ---
 
 # Verify

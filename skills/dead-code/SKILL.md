@@ -1,7 +1,7 @@
 ---
 name: dead-code
 description: >
-  Find, remove, and prevent unused files, exports, dependencies, and stale flags. Triggers on: "dead code", "unused exports", "unused dependencies", "knip", "is this still used", "remove old code". Do NOT use for: restructuring live code (refactor) or ranking all debt (tech-debt).
+  Find and remove unused files, exports, dependencies, and stale flags. Use for: is this still used. Not for: live code (refactor) or ranking all debt (tech-debt).
 ---
 
 # Dead Code
@@ -32,7 +32,7 @@ Use the repo's tool. None → propose the stack's standard tool (ask before addi
 
 | Stack | Files / exports / symbols | Dependencies | Compiler / linter flags |
 |-------|---------------------------|--------------|-------------------------|
-| JS / TS | Knip (`npx knip`; `--production` for shipped code only) | Knip | TS `noUnusedLocals`, `noUnusedParameters`; ESLint `no-unused-vars` |
+| JS / TS | Knip (add it as a dev dependency, then `npx --no-install knip`; `--production` for shipped code only) | Knip | TS `noUnusedLocals`, `noUnusedParameters`; ESLint `no-unused-vars` |
 | Python | Vulture (`--min-confidence 80`) | deptry (run inside the project environment) | Ruff `F401`, `F841` |
 | Go | `deadcode` (golang.org/x/tools), staticcheck `U1000` | `go mod tidy` diff | `go vet` |
 | Rust | compiler `dead_code` warnings | cargo-machete | `#![deny(dead_code)]` in CI |

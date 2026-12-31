@@ -1,7 +1,7 @@
 ---
 name: plan
 description: >
-  Turn a spec or large change into short ordered units, files, tests, and risks. Triggers on: "plan implementation", "break this down", "how should we build", "implementation plan", "what files to change". Do NOT use for: product behavior (feature-design) or writing code (execute).
+  Turn a spec or large change into short ordered units, files, tests, and risks. Use for: break this down, how to build it. Not for: product behavior (feature-design) or coding (execute).
 ---
 
 # Plan

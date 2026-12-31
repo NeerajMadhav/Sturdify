@@ -1,7 +1,7 @@
 ---
 name: testing-strategy
 description: >
-  Decide what to test and write the tests: unit, integration, end-to-end. Triggers on: "write tests", "what should we test", "coverage gaps", "test scenarios", "e2e test", "how do I test this". Do NOT use for: a test failing because of a code bug (debug).
+  Decide what to test and write the tests: unit, integration, e2e, coverage gaps. Not for: a test that fails because of a code bug (debug).
 ---
 
 # Testing Strategy

@@ -1,7 +1,7 @@
 ---
 name: accessibility
 description: >
-  Accessible UI: WCAG, keyboard, screen readers, contrast, focus, ARIA. Triggers on: "accessibility", "a11y", "WCAG", "screen reader", "keyboard navigation", "color contrast", "focus management". Do NOT use for: general styling (frontend).
+  Accessible UI: WCAG, screen readers, keyboard use, color contrast, focus, ARIA. Not for: visual styling (frontend).
 ---
 
 # Accessibility

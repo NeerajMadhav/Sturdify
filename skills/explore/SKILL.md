@@ -1,7 +1,7 @@
 ---
 name: explore
 description: >
-  Understand unfamiliar code: where something lives, how a flow runs, what calls what. Triggers on: "how does this work", "where is X handled", "explain this code", "walk me through", "trace this flow". Do NOT use for: technology decisions (architecture) or writing docs (documentation).
+  Understand code: where a part lives, how a flow runs, what calls what. Use for: explain this, walk me through. Not for: technology decisions (architecture).
 ---
 
 # Explore

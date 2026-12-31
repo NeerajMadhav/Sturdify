@@ -1,7 +1,7 @@
 ---
 name: deployment
 description: >
-  Release checklist and deploy readiness; manual only, the user runs /deployment. Triggers on: "ready to deploy", "deploy checklist", "release this", "going to production". Do NOT use for: scoring readiness (maturity-gate).
+  Release checklist and go/no-go. Manual only: the user runs /deployment. Not for: scoring readiness (maturity-gate).
 disable-model-invocation: true
 ---
 

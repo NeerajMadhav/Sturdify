@@ -1,7 +1,7 @@
 ---
 name: improvement
 description: >
-  Make something that works better: quality, UX, DX. Triggers on: "improve this", "make this better", "polish this", "this feels off", "any suggestions". Do NOT use for: broken behavior (debug), new features (feature-design), or cleanup of one module (refactor).
+  Make a working feature better: quality, UX, polish, feels off. Not for: broken behavior (debug), new features (feature-design), or code cleanup (refactor).
 ---
 
 # Improvement

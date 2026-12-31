@@ -1,7 +1,7 @@
 ---
 name: quality-gate
 description: >
-  Run and set up lint, types, tests, coverage, secret scan, static security analysis, dependency audit, and CI. Triggers on: "run the checks", "quality gate", "set up lint", "set up CI", "Semgrep", "SonarQube", before merge. Do NOT use for: proving acceptance criteria (verify).
+  Run or set up lint, types, tests, coverage, secret scan, static analysis (Semgrep, SonarQube), dependency audit, CI. Not for: proving acceptance criteria (verify).
 ---
 
 # Quality Gate

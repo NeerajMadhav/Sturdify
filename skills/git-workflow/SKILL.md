@@ -1,7 +1,7 @@
 ---
 name: git-workflow
 description: >
-  Commits, branches, pull requests, merges, and history. Triggers on: "commit this", "PR description", "split into PRs", "merge conflict", "rebase", "fix the PR comments", "revert this", "cherry-pick". Do NOT use for: judging a diff's content (code-review).
+  Commits, branches, PR descriptions, PR comments, splitting PRs, merge conflicts, rebase, revert. Not for: judging the code in a diff (code-review).
 ---
 
 # Git Workflow

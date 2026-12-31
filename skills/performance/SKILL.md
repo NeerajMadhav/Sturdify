@@ -1,7 +1,7 @@
 ---
 name: performance
 description: >
-  Measured slowness, load, and scale problems. Triggers on: "this is slow", "too many queries", "N+1", "memory leak", "high CPU", "make this faster", "load test", "concurrent requests". Do NOT use for: optimizing code nobody measured as slow.
+  Measured slowness, load, and scale: slow queries, N+1, memory leaks, high CPU, load tests. Not for: code nobody measured as slow.
 ---
 
 # Performance

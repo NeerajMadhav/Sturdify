@@ -1,7 +1,7 @@
 ---
 name: incident-response
 description: >
-  Live production outage: stabilize, then investigate; manual only, the user runs /incident-response. Triggers on: "production is down", "users are affected", "outage", "live issue", "postmortem". Do NOT use for: development bugs (debug).
+  Live production outage: stabilize, then investigate. Manual only: the user runs /incident-response. Not for: development bugs (debug).
 disable-model-invocation: true
 ---
 

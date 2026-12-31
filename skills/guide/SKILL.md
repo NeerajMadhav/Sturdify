@@ -1,7 +1,7 @@
 ---
 name: guide
 description: >
-  Where the project stands and the one next step. Triggers on: "what next", "where are we", "guide me", "next step", "what stage are we in", "I'm lost", "how do I continue". Do NOT use for: doing that step (the named skill does it).
+  Where the project stands and the one next step. Use for: what next, where are we, I'm lost. Not for: doing that step.
 ---
 
 # Guide

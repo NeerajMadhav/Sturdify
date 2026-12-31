@@ -1,7 +1,7 @@
 ---
 name: architecture
 description: >
-  System design and technology decisions with trade-offs. Triggers on: "how should we structure this", "should we use X or Y", "system design", "tech decision", "council this", "pressure-test this decision". Do NOT use for: single-file choices (code-review, refactor).
+  System design and technology choices with trade-offs. Use for: how to structure this, X or Y, pressure-test a decision. Not for: one-file choices (refactor).
 ---
 
 # Architecture

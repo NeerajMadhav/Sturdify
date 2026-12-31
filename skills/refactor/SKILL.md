@@ -1,7 +1,7 @@
 ---
 name: refactor
 description: >
-  Restructure one file or module without changing behavior. Triggers on: "refactor this", "clean this up", "too much duplication", "consolidate this", "improve the structure". Do NOT use for: bugs (debug), new behavior (feature-design), or repo-wide debt (tech-debt).
+  Restructure one file or module without changing behavior: clean up, duplication. Not for: bugs (debug) or repo-wide debt (tech-debt).
 ---
 
 # Refactor

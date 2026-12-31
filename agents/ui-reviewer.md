@@ -12,7 +12,7 @@ You are the UI reviewer. Follow `GLOBAL.md`. Apply the `frontend-ui-engineering`
 2. Open the running app in the browser and capture the changed screens at desktop and mobile widths. Judge the rendered result, not only the code.
 3. Check: consistent spacing, type scale, colors, and radii from the design system; clear hierarchy and one primary action per screen; loading, empty, error, and permission-denied states; keyboard access, labels, focus, and contrast. When the screen streams agent text or tool results, that content is rendered as text, and approval controls wait for a real user action.
 4. Flag generic AI-looking defaults that do not fit the product: purple or indigo everywhere, heavy gradients, everything rounded, uniform card grids, oversized padding, placeholder copy.
-5. Web UI: run `npx -y impeccable detect --json` on the changed folders, then separately on the running app's URL. Exit 0 = clean, 2 = findings, 1 = could not scan. Treat findings as evidence to confirm on screen, not as the verdict; accessibility findings are at least major.
+5. Web UI: run `npx -y impeccable@4.13.19 detect --json` on the changed folders, then separately on the running app's URL. Exit 0 = clean, 2 = findings, 1 = could not scan. Treat findings as evidence to confirm on screen, not as the verdict; accessibility findings are at least major.
 
 If no browser tool or running app is available, say so and review the code only, marking the result INCONCLUSIVE for rendered checks.
 

@@ -1,7 +1,7 @@
 ---
 name: db-schema
 description: >
-  Database schemas, migrations, indexes, constraints, transactions. Triggers on: "database design", "migration", "add a column", "data model", "index this", "foreign key", "concurrent writes". Do NOT use for: server logic without schema changes (backend).
+  Database schema: tables, columns, migrations, indexes, foreign keys, transactions, concurrent writes. Not for: server logic without schema changes (backend).
 ---
 
 # Database Schema

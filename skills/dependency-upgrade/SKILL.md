@@ -1,7 +1,7 @@
 ---
 name: dependency-upgrade
 description: >
-  Add, upgrade, remove, or audit third-party packages. Triggers on: "upgrade this package", "bump versions", "outdated dependencies", "CVE", "npm audit", "lockfile conflict", "which package should we use". Do NOT use for: flaws in app code (security-review).
+  Add, choose, upgrade, or remove packages; CVEs, npm audit, lockfile conflicts. Not for: flaws in app code (security-review).
 ---
 
 # Dependency Upgrade

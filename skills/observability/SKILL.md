@@ -1,7 +1,7 @@
 ---
 name: observability
 description: >
-  Logs, metrics, traces, alerts, and correlation IDs. Triggers on: "add logging", "add metrics", "tracing", "monitoring", "OpenTelemetry", "alert on", "structured logs". Do NOT use for: slowness itself (performance) or a live outage (/incident-response).
+  Add logs, metrics, traces, alerts, monitoring, correlation IDs. Not for: slowness itself (performance) or a live outage (/incident-response).
 ---
 
 # Observability

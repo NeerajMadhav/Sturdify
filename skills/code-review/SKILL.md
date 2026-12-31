@@ -1,7 +1,7 @@
 ---
 name: code-review
 description: >
-  Review a diff, pull request, or existing code for bugs and risk. Triggers on: "review this", "check this code", "look at this PR", "any issues here", "before I merge", "address this review feedback". Do NOT use for: something that is broken (debug) or security only (security-review).
+  Review a diff, pull request, or code for bugs and risk; act on review feedback. Use for: check this, before I merge. Not for: known failures (debug) or security only (security-review).
 ---
 
 # Code Review
